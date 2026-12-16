@@ -1,0 +1,617 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+%% =====================================================================
+%%  TopKGAT: A Top-K Objective-Driven Architecture for Recommendation
+%%  (Chen et al., WWW 2026) -- slide trình bày theo HUST Beamer Theme
+%%  Biên dịch: LuaLaTeX -> Biber -> LuaLaTeX  (hoặc: latexmk main.tex)
+%% =====================================================================
+\usetheme[
+  color=blue,
+  font=lato,
+  titlefont=avantgarde,
+  footerlogo=mark,
+  bar=thin,
+  titlepage=cover,
+  sectionpage=panel,
+  numbering=fraction,
+  progressbar=on,
+  framebg=on,
+  footermeta=on,
+  dateaddress=on,
+  address={Hà Nội},
+  logolayout=2,
+  % unit={TÊN TRƯỜNG / KHOA},   % <-- SỬA (tuỳ chọn): tên đơn vị trên logo trang bìa
+]{HUST}
+
+\input{hust-setup}
+
+\usepackage[backend=biber,style=numeric,sorting=none,maxcitenames=2,mincitenames=1]{biblatex}
+\addbibresource{refs.bib}
+\usetikzlibrary{decorations.pathreplacing}
+
+%% ------------------------------------------------------------- Ký hiệu
+\newcommand{\z}{\mathbf{z}}
+\newcommand{\Z}{\mathbf{Z}}
+\newcommand{\Nu}{\mathcal{N}_u}
+\newcommand{\Ni}{\mathcal{N}_i}
+\newcommand{\RK}{\mathcal{R}_u^K}
+\newcommand{\Tu}{\mathcal{T}_u}
+\newcommand{\bul}{\beta_u^{(l)}}
+\newcommand{\J}{\mathcal{J}_{\mathrm{Pre@K}}}
+\newcommand{\sqd}{\sqrt{d_u d_i}}
+
+%% ------------------------------------------------------------- Trang bìa (SỬA PLACEHOLDER)
+\title[TopKGAT: A Top-K Objective-Driven Architecture for Recommendation]{%
+  {\normalsize BÁO CÁO HỌC PHẦN: [TÊN HỌC PHẦN]}\\[5pt]
+  {\bfseries TopKGAT: A Top-K Objective-Driven\\Architecture for Recommendation}}
+\subtitle{Trình bày bài báo WWW 2026 -- Chen et al.}
+\author[{[Họ và tên]}]{[Họ và tên] - [MSSV] \\ GVHD: [Học hàm, học vị, Họ tên]}
+\institute{[Khoa / Trường],\\Đại học Bách khoa Hà Nội}
+\date{\today}
+
+\begin{document}
+
+%% ------------------------------------------------------------- Trang bìa
+\hustsetup{slogantext={}}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+%% ------------------------------------------------------------- Mục lục
+\begin{frame}[noprogressbar]{\husttoctitle}{\husttocsubtitle}
+  \tableofcontents[hideallsubsections]
+\end{frame}
+
+%% =====================================================================
+\section[Bối cảnh]{Bối cảnh \& động lực}
+%% =====================================================================
+
+\subsection{Bài toán gợi ý Top-K}
+\begin{frame}{Bài toán gốc: gợi ý Top-K trên đồ thị}{Top-K Collaborative Filtering trên đồ thị hai phía user--item}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}\setlength{\itemsep}{5pt}
+        \item Hệ thống có tập người dùng $\mathcal{U}$ ($n$ người), tập sản phẩm $\mathcal{I}$ ($m$ sản phẩm)
+              và lịch sử tương tác $\mathcal{D}$ (click, mua, đánh giá).
+        \item Dữ liệu này tạo thành một \textbf{đồ thị hai phía} (\emph{bipartite graph}):
+              người dùng nối cạnh với các sản phẩm họ từng tương tác.
+        \item Mỗi user $u$ và item $i$ được biểu diễn thành một vector embedding $\z_u,\z_i\in\mathbb{R}^d$ ($d=64$).
+              Điểm yêu thích dự đoán là tích vô hướng $s_{ui}=\z_u^\top\z_i$.
+        \item Vì màn hình ứng dụng có giới hạn, hệ thống chỉ hiển thị \textbf{Top-K} sản phẩm có điểm cao nhất,
+              thường đo bằng Precision@K, Recall@K, NDCG@K.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      %% đồ thị hai phía thu nhỏ
+      \begin{tikzpicture}[font=\scriptsize,
+          un/.style={circle, fill=hustmain, text=white, inner sep=1.5pt, minimum size=0.5cm},
+          it/.style={rectangle, rounded corners=1.5pt, fill=HUSTOrange, text=white, inner sep=1.5pt, minimum size=0.45cm}]
+        \foreach \k in {1,2,3} \node[un] (u\k) at (1.1*\k+0.55,1.0) {$u_\k$};
+        \foreach \k in {1,2,3,4} \node[it] (i\k) at (1.1*\k,0) {$i_\k$};
+        \foreach \a/\b in {1/1,1/2,2/2,2/3,3/3,3/4,1/4}
+          \draw[HUSTGray!70, thick] (u\a) -- (i\b);
+        \node[anchor=east, text=hustmain] at (1.15,1.0) {User};
+        \node[anchor=east, text=HUSTOrange] at (0.6,0) {Item};
+      \end{tikzpicture}
+      \vskip 6pt
+      %% danh sách đã xếp hạng
+      \begin{tikzpicture}[x=0.5cm, y=0.55cm, font=\scriptsize]
+        \draw[->, >=Stealth, HUSTGray] (0.3,0) -- (9.9,0) node[below left, yshift=-2pt] {$s_{ui}$ giảm dần};
+        \foreach \k/\rel in {1/1,2/0,3/1,4/0,5/0,6/1,7/0,8/0,9/0}{
+          \ifnum\k<5
+            \fill[hustmain] (\k,0.8) circle (0.32);
+          \else
+            \fill[HUSTGray!45] (\k,0.8) circle (0.32);
+          \fi
+          \node[white, font=\tiny\bfseries] at (\k,0.8) {\k};
+          \ifnum\rel=1
+            \node[HUSTRed] at (\k,1.75) {\large$\heartsuit$};
+          \fi
+        }
+        \draw[dashed, thick, HUSTOrange] (4.5,-0.2) -- (4.5,2.4)
+          node[above, text=HUSTOrange] {ngưỡng $\beta_u^K$};
+        \draw[decorate, decoration={brace, mirror, amplitude=4pt}, hustmain]
+          (0.6,-0.35) -- (4.4,-0.35) node[midway, below=5pt, text=hustmain] {$\RK$ ($K{=}4$)};
+        \node[HUSTRed, anchor=west] at (5.6,1.75) {$\heartsuit$ = item $u$ thích};
+      \end{tikzpicture}
+      \vskip 2pt
+      {\footnotesize\raggedright Top-4 trúng 2 trong 3 item $u$ thích:\\[2pt]
+        \textbf{Precision@4} $=2/4$ \quad(số trúng / số gợi ý $K$)\\
+        \textbf{Recall@4} $=2/3$ \quad(số trúng / số item $u$ thích)\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Các nghiên cứu liên quan}
+\begin{frame}{Các nghiên cứu liên quan}{Các họ mô hình gợi ý dựa trên đồ thị hiện nay}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.05}
+  \setlength{\tabcolsep}{4pt}
+  \vskip-4pt
+  \begin{tabular}{>{\bfseries\leavevmode\color{hustmain}}p{0.14\textwidth} >{\raggedright\arraybackslash}p{0.29\textwidth} >{\raggedright\arraybackslash}p{0.51\textwidth}}
+    \toprule
+    \textbf{Mô hình} & \textbf{Cách lan truyền thông tin} & \textbf{Vấn đề khi dùng cho gợi ý Top-K} \\
+    \midrule
+    LightGCN\cite{he2020lightgcn} & Cộng trung bình láng giềng với trọng số cố định ($\omega=1$)
+      & Làm mịn đồ thị (kéo các nút láng giềng giống nhau), mọi tương tác đều ngang hàng $\Rightarrow$ dễ \emph{over-smoothing}, không phân biệt được món nào quan trọng cho Top-K. \\
+    GAT,\newline NGAT4Rec\cite{song2020ngat4rec} & Dùng attention với hàm tăng đơn điệu (softmax, ReLU)
+      & Dồn trọng số lớn nhất cho những món đã có điểm rất cao (vốn đã chắc suất trong Top-K), trong khi bỏ qua các món ở vùng ranh giới tranh chấp. \\
+    RankFormer\cite{chen2025rankformer} {\normalfont\scriptsize(WWW'25)} & Thiết kế kiến trúc mô phỏng bước tối ưu BPR bằng global attention
+      & (1) BPR tối ưu xếp hạng toàn bộ danh sách, không tập trung riêng Top-K; (2) attention toàn cục vừa tốn bộ nhớ/tính toán, vừa đưa nhiễu từ các nút ở xa vào. \\
+    \midrule
+    \rowcolor{hustmain!10}
+    TopKGAT {\normalfont\scriptsize(WWW'26)} & Đạo hàm từ mục tiêu Precision@K thành tầng GAT cục bộ
+      & \textbf{Hướng giải quyết:} chỉ lan truyền dọc các cạnh tương tác (nhẹ, mở rộng tốt) và tập trung đúng vùng ranh giới Top-K. \\
+    \bottomrule
+  \end{tabular}
+  \vskip 5pt
+  {\footnotesize\textbf{\color{HUSTRed}Vấn đề cốt lõi:} Kiến trúc quyết định \textbf{inductive bias} (xu hướng học mặc định) của mô hình.
+    Hầu hết GNN không được thiết kế hướng thẳng tới Top-K $\Rightarrow$ \textbf{cách mô hình học biểu diễn} lệch với \textbf{cách mô hình bị đánh giá}.\par}
+\end{frame}
+
+\subsection{Ý tưởng \& đóng góp}
+\begin{frame}{Ý tưởng cốt lõi: mỗi tầng là một bước \emph{gradient ascent} của Precision@K}{Thiết kế kiến trúc từ metric, thay vì chỉ từ hàm loss}
+  \centering\small
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+      box/.style={draw=hustmain, fill=hustmain!8, rounded corners=3pt, align=center,
+                  minimum height=1.25cm, text width=3.1cm, font=\small},
+      hl/.style={box, draw=HUSTOrange, fill=HUSTOrange!12},
+      arr/.style={->, >=Stealth, thick, hustmain},
+      lab/.style={font=\scriptsize, align=center, text width=2.1cm, text=HUSTGray!60!black}]
+    \node[box] (a) at (0,0)    {Precision@K\\(rời rạc, không khả vi)};
+    \node[box] (b) at (5.4,0)  {Precision@K khả vi\\$\J$};
+    \node[box] (c) at (10.8,0) {Bước gradient ascent\\[2pt]$\Z\leftarrow\Z+\tau\,\nabla_{\Z}\J$};
+    \node[hl]  (d) at (16.2,0) {\textbf{Tầng TopKGAT}\\(graph attention)};
+    \draw[arr] (a) -- node[above, lab] {ngưỡng quantile + sigmoid} (b);
+    \draw[arr] (b) -- node[above, lab] {lấy đạo hàm theo $\Z$} (c);
+    \draw[arr] (c) -- node[above, lab] {mỗi bước = 1 tầng, xếp chồng $L$ tầng} (d);
+  \end{tikzpicture}}
+  \vskip 6pt
+  \raggedright
+  \begin{block}{Nói đơn giản}
+    \small Thay vì thiết kế kiến trúc trước rồi \emph{hy vọng} nó tốt cho Top-K, tác giả viết ra mục tiêu Precision@K,
+    tính xem embedding nên dịch theo hướng nào để mục tiêu tăng (gradient), rồi biến \textbf{chính bước cập nhật đó thành một tầng mạng}.
+  \end{block}
+  \vskip 2pt
+  \textbf{Đóng góp của bài báo}\cite{chen2026topkgat}:
+  \begin{itemize}\setlength{\itemsep}{2pt}
+    \item Đưa \textbf{mục tiêu Top-K trực tiếp vào thiết kế kiến trúc} gợi ý, không chỉ vào hàm loss.
+    \item Đề xuất \textbf{TopKGAT}: một graph attention network có hàm kích hoạt \emph{band-pass} $\omega(\cdot)$
+          (ưu tiên item ở ranh giới Top-K) và ngưỡng học được $\bul$.
+    \item Thực nghiệm trên 4 bộ dữ liệu thực: vượt các baseline mạnh nhất (cả GCN lẫn attention/transformer).
+  \end{itemize}
+\end{frame}
+
+%% =====================================================================
+\section[Phương pháp]{Phương pháp TopKGAT}
+%% =====================================================================
+
+\subsection{Làm trơn Precision@K}
+\begin{frame}{Bước 1 -- Biến Precision@K thành hàm khả vi}{Ngưỡng quantile và xấp xỉ sigmoid cho hàm chỉ thị}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+      \textbf{Khó khăn 1: chọn Top-K là phép cắt cứng} (vào hoặc không).\\[2pt]
+      Mẹo\cite{yang2025breaking}: với mỗi user, đặt \textbf{ngưỡng} $\beta_u^K$ = điểm của item đứng thứ $K$:
+      \begin{equation}
+        \beta_u^K=\inf\{s_{ui}: i\in\RK\} \tag{4}
+      \end{equation}
+      Item vào Top-K $\iff s_{ui}\ge\beta_u^K$, nên số item trúng là:
+      \begin{equation*}
+        |\RK\cap\Tu|=\sum_{i\in\Tu}\mathbb{I}\big(s_{ui}\ge\beta_u^K\big).
+      \end{equation*}
+      \textbf{Khó khăn 2: hàm đếm $\mathbb{I}(\cdot)$ là bậc thang 0/1}, không lấy đạo hàm được.
+      Thay bằng sigmoid $\sigma(x)=1/(1+e^{-x})$, bản “mềm” của bậc thang:
+      \begin{equation*}
+        \mathrm{Precision@}K(u)\approx\frac{1}{K}\sum_{i\in\Tu}\sigma\big(s_{ui}-\beta_u^K\big).
+      \end{equation*}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Hàm mục tiêu cần \emph{cực đại}}
+        Bỏ hằng số $K$, thay $\Tu$ bằng tương tác huấn luyện $\Nu$, chuẩn hoá theo bậc và thêm L2:
+        \begin{equation}
+          \J=\sum_{u\in\mathcal{U}}\sum_{i\in\Nu}\frac{\sigma(s_{ui}-\beta_u)}{\sqd}-\lambda\|\Z\|_2^2 \tag{7}
+          \label{eq:obj}
+        \end{equation}
+        \footnotesize \textbf{Ý nghĩa:} $\J$ lớn khi các item user đã tương tác có điểm \emph{vượt ngưỡng Top-K} của chính user đó.
+      \end{block}
+      \vskip 0pt
+      \begin{itemize}\footnotesize\setlength{\itemsep}{1pt}
+        \item $\RK$: $K$ item gợi ý cho $u$; $\Tu$: item $u$ thích (test); $\Nu$: item $u$ đã tương tác (train), $d_u=|\Nu|$.
+        \item $\sqd$: tránh để node nhiều tương tác lấn át (như LightGCN).
+        \item Recall@K: làm tương tự (chỉ khác một hằng số).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Từ gradient đến tầng mạng}
+\begin{frame}{Bước 2 -- Từ gradient ascent đến công thức một tầng}{Dẫn xuất ở Phụ lục A.1 của bài báo}
+  \small
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      Gradient chỉ hướng dịch embedding để $\J$ tăng; đi \textbf{một bước}:
+      \begin{equation*}
+        \Z^{(l+1)}=\Z^{(l)}+\tau\,\frac{\partial\J}{\partial\Z^{(l)}}
+      \end{equation*}
+      Với $\dfrac{\partial s_{ui}}{\partial\z_u}=\z_i$, $\dfrac{\partial s_{ui}}{\partial\z_i}=\z_u$:
+      \begin{equation*}
+        \frac{\partial\J}{\partial\z_u}=\sum_{i\in\Nu}\frac{\sigma'(\z_u^\top\z_i-\beta_u)}{\sqd}\,\z_i-\lambda\z_u
+      \end{equation*}
+      Suy ra (đặt $\omega=4\sigma'$ để $\omega\in(0,1]$):
+      \begin{equation*}
+        \z_u^{(l+1)}=(1-\tau\lambda)\z_u^{(l)}+\tau\!\sum_{i\in\Nu}\frac{\omega\big(\z_u^{(l)\top}\z_i^{(l)}-\bul\big)}{\sqd}\z_i^{(l)}
+      \end{equation*}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Tầng TopKGAT (chọn $\tau=\lambda=1$)}
+        \vskip-6pt
+        \begin{align}
+          \z_u^{(l+1)}&=\sum_{i\in\Nu}\frac{\omega\big(\z_u^{(l)\top}\z_i^{(l)}-\bul\big)}{\sqd}\,\z_i^{(l)}\tag{11}\label{eq:layer-u}\\
+          \z_i^{(l+1)}&=\sum_{u\in\Ni}\frac{\omega\big(\z_u^{(l)\top}\z_i^{(l)}-\bul\big)}{\sqd}\,\z_u^{(l)}\tag{12}\label{eq:layer-i}
+        \end{align}
+        \vskip-4pt
+        \[
+          \omega(x)=4\sigma'(x)=\frac{4}{(1+e^{-x})(1+e^{x})}
+        \]
+      \end{block}
+      \vskip 2pt
+      \begin{itemize}\footnotesize\setlength{\itemsep}{1pt}
+        \item \textbf{Cách đọc:} embedding mới của user = tổng có trọng số các item user đã tương tác (ngược lại cho item).
+        \item Trọng số $\omega(\cdot)/\sqd$ = mức quan trọng của item với Top-K $\Rightarrow$ đây chính là một \textbf{graph attention}; $\bul$ thành \textbf{tham số học được}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Kiến trúc tổng thể}
+\begin{frame}{Kiến trúc TopKGAT}{Similarity $\to$ hàm kích hoạt band-pass $\to$ tổng hợp hai chiều trên đồ thị}
+  \centering
+  \includegraphics[height=0.5\textheight]{figures/fig1-overview.png}
+  \vskip-4pt
+  \hustcaption{Minh hoạ TopKGAT (Hình 1 trong bài báo\cite{chen2026topkgat}).}
+  \vskip-6pt
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \textbf{\color{hustmain}1. Similarity}\\ $s^{(l)}_{ui}=\z_u^{(l)\top}\z_i^{(l)}$ trên từng cạnh $(u,i)\in\mathcal{D}$.
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \textbf{\color{hustmain}2. Activation}\\ $\omega(s^{(l)}_{ui}-\bul)$ đạt cực đại khi item nằm đúng ngưỡng top-K.
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \textbf{\color{hustmain}3. Aggregation}\\ Cập nhật user từ item và ngược lại theo \eqref{eq:layer-u}--\eqref{eq:layer-i}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Hàm kích hoạt band-pass}
+\begin{frame}{Hàm kích hoạt band-pass $\omega(\cdot)$}{Tập trung vào các item nằm gần biên top-K}
+  \small
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.6cm, y=2.4cm, font=\scriptsize]
+        %% trục
+        \draw[->, >=Stealth, HUSTGray] (-5.4,0) -- (5.6,0);
+        \node[HUSTGray, anchor=north east] at (5.6,-0.12) {$x=s_{ui}-\bul$};
+        \draw[->, >=Stealth, HUSTGray] (-5.4,0) -- (-5.4,1.6) node[above, HUSTGray] {trọng số};
+        \foreach \t in {-4,-2,0,2,4} \draw[HUSTGray] (\t,0.03) -- (\t,-0.03) node[below] {\t};
+        \foreach \v in {0,1} \draw[HUSTGray] (-5.32,\v) -- (-5.48,\v) node[left] {\v};
+        \draw[HUSTGray!60, densely dotted] (0,0) -- (0,1.25);
+        %% LightGCN: hằng số
+        \draw[thick, dashed, HUSTGray] (-5.4,1) -- (5,1) node[right, align=left, font=\tiny] {LightGCN\\$\omega\equiv1$};
+        %% NGAT4Rec: ReLU
+        \draw[thick, hustmain] (-5.4,0) -- (0,0) -- (1.3,1.3) node[above, font=\tiny] {ReLU (NGAT4Rec)};
+        %% TopKGAT
+        \draw[very thick, HUSTOrange, domain=-5.4:5, samples=120, smooth]
+          plot (\x, {4/((1+exp(-\x))*(1+exp(\x)))});
+        \node[HUSTOrange, font=\scriptsize\bfseries] at (-3.4,0.62) {$\omega=4\sigma'$};
+        \node[HUSTOrange, font=\scriptsize, anchor=east] (peak) at (-1.0,1.36) {cực đại khi $s_{ui}=\bul$};
+        \draw[->, >=Stealth, thick, HUSTOrange] (peak.east) to[out=0, in=150] (-0.12,1.03);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}\setlength{\itemsep}{4pt}
+        \item \emph{Band-pass} = “chỉ cho dải giữa đi qua”: đường cong hình chuông, cao nhất khi item nằm \textbf{sát ngưỡng Top-K} $\bul$.
+        \item Item \textbf{đã chắc suất} trong Top-K ($s\gg\beta$) hoặc \textbf{chắc chắn trượt} ($s\ll\beta$): có đẩy thêm cũng không đổi Precision@K, nên nhận trọng số nhỏ.
+        \item Item \textbf{ở vùng ranh giới}: chỉ cần thay đổi nhỏ là vào/ra Top-K, nên được ưu tiên cập nhật.
+        \item Attention đơn điệu (ReLU, softmax) làm ngược lại: dồn trọng số cho item đã có điểm cao.
+        \item Không phải chọn tuỳ ý: $\omega$ \textbf{tự xuất hiện} khi lấy đạo hàm của sigmoid trong $\J$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Ngưỡng học được}
+\begin{frame}{Ngưỡng top-K học được $\bul$}{Thay quantile thực bằng tham số riêng cho từng user và từng tầng}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Vì sao không tính ngưỡng thật $\beta_u^K$?}
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item Phải sắp xếp điểm của \emph{mọi} item cho \emph{mọi} user ở mỗi lần lặp: $O(nm\log m)$, quá đắt.
+        \item Phép sắp xếp không lấy đạo hàm được, nên không lan truyền gradient qua nó.
+      \end{itemize}
+      \vskip 4pt
+      \textbf{Giải pháp:} để mô hình \textbf{tự học} ngưỡng $\bul$ như một tham số bình thường:
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item Mỗi user, mỗi tầng một ngưỡng riêng ($L\times n$ tham số) $\Rightarrow$ \emph{cá nhân hoá} theo user.
+        \item Xem $\bul$ đứng ở hạng thứ mấy trong danh sách $\Rightarrow$ biết tầng $l$ đang “nhắm” tới $K$ bằng bao nhiêu.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Quan hệ với các mô hình đồ thị khác}
+        \small
+        \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{l c c}
+          \toprule
+          \textbf{Mô hình} & $\omega(\cdot)$ & $\bul$ \\
+          \midrule
+          LightGCN\cite{he2020lightgcn} & $1$ (hằng số) & $0$ \\
+          NGAT4Rec\cite{song2020ngat4rec} & ReLU & $0$ \\
+          GAT\cite{velickovic2018gat} & softmax & -- \\
+          \rowcolor{hustmain!10}
+          \textbf{TopKGAT} & $4\sigma'$ (band-pass) & học được \\
+          \bottomrule
+        \end{tabular}
+        \vskip 3pt
+        LightGCN và NGAT4Rec là \textbf{trường hợp riêng} của công thức \eqref{eq:layer-u}.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% =====================================================================
+\section[Thực nghiệm]{Thực nghiệm}
+%% =====================================================================
+
+\subsection{Thiết lập}
+\begin{frame}{Thiết lập thực nghiệm}{4 bộ dữ liệu, 8 baseline, Recall@20 và NDCG@20}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \centering\footnotesize
+      \renewcommand{\arraystretch}{1.15}
+      \setlength{\tabcolsep}{3.5pt}
+      \begin{tabular}{l r r r c c c}
+        \toprule
+        \textbf{Dataset} & \textbf{\#User} & \textbf{\#Item} & \textbf{\#Inter.} & $L$ & lr & $\lambda_{\text{reg}}$ \\
+        \midrule
+        Ali-Display & 17\,730 & 10\,036  & 173\,111   & 4 & $10^{-1}$ & $10^{-4}$ \\
+        Epinions    & 17\,893 & 17\,659  & 301\,378   & 4 & $10^{-1}$ & $10^{-4}$ \\
+        Food        & 14\,382 & 31\,288  & 456\,925   & 4 & $10^{-2}$ & 0 \\
+        Gowalla     & 55\,833 & 118\,744 & 1\,753\,362 & 3 & $10^{-1}$ & 0 \\
+        \bottomrule
+      \end{tabular}
+      \hustcaption[Bảng]{Thống kê dữ liệu (Bảng 1 của bài báo) và cấu hình chạy trong README của code gốc.}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{itemize}\footnotesize\setlength{\itemsep}{2pt}
+        \item 5-core (chỉ giữ user/item có $\ge5$ tương tác); chia ngẫu nhiên train/valid/test $=7:1:2$.
+        \item Metric: Recall@$K$, NDCG@$K$ với $K=20$ (NDCG thưởng thêm khi item đúng đứng ở vị trí cao); $d=64$.
+        \item Grid search: lr $\in\{0.1,0.01,0.001\}$, weight decay $\in\{0,10^{-8},10^{-4}\}$, $L\in\{1,\dots,5\}$.
+        \item \textbf{Baseline không attention}: MF, LightGCN, LightGCN++\cite{lee2024lightgcnpp}, ReducedGCN\cite{kim2025reducedgcn}.
+        \item \textbf{Baseline attention}: GAT, NGAT4Rec, MGFormer\cite{chen2024mgformer}, RankFormer.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Chi tiết huấn luyện}
+\begin{frame}{Chi tiết huấn luyện}{Theo mã nguồn gốc: \texttt{code/rec.py}, \texttt{model.py}, \texttt{main.py}, \texttt{parse.py}}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Mô hình \& forward}
+      \begin{itemize}\footnotesize\setlength{\itemsep}{2pt}
+        \item Tham số chỉ gồm embedding user/item ($d=64$, khởi tạo $\mathcal{N}(0,0.1^2)$) và ngưỡng $\theta_\beta\in\mathbb{R}^{n\times L}$; \textbf{không có ma trận trọng số}.
+        \item Chỉ tính trên \textbf{các cạnh có thật} $(u,i)\in\mathcal{D}$: $O(|\mathcal{D}|\,d)$ mỗi tầng, không cần attention toàn cục.
+        \item Độ tương đồng là cosine (embedding đã chuẩn hoá), ngưỡng $\bul=\tanh(\theta_u^{(l)})\in(-1,1)$ cùng thang; thông tin truyền đi là embedding gốc.
+        \item Chạy $L$ tầng nối tiếp, dự đoán bằng embedding \textbf{tầng cuối} (không lấy trung bình các tầng như LightGCN).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Hàm loss \& tối ưu}
+      \begin{itemize}\footnotesize\setlength{\itemsep}{2pt}
+        \item Loss \textbf{BPR}\cite{rendle2009bpr}: item đã tương tác $i$ phải có điểm cao hơn một item ngẫu nhiên chưa tương tác $j$, $\mathrm{softplus}(s_{uj}-s_{ui})$; cộng L2 trên embedding đầu vào.
+        \item \textbf{Full-batch}: mỗi epoch chỉ cập nhật tham số một lần, dùng toàn bộ cạnh huấn luyện.
+        \item AdamW, tối đa 2000 epoch; validate mỗi 20 epoch theo NDCG@20, dừng sớm sau 10 lần không cải thiện.
+        \item Đánh giá: xếp hạng $\z_u^\top\z_i$ trên toàn bộ item, loại item đã có trong tập train.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vskip 0pt
+  \begin{exampleblock}{Nhận xét khi đọc code}
+    \footnotesize $K$ \textbf{không xuất hiện} trong kiến trúc hay loss (\texttt{topks} chỉ dùng khi đánh giá): “Top-K” chỉ được mô hình hoá ngầm qua $\bul$.
+  \end{exampleblock}
+\end{frame}
+
+\subsection{RQ1: So sánh baseline}
+\begin{frame}{RQ1 -- So sánh với các phương pháp hiện có}{TopKGAT tốt nhất trên cả 4 bộ dữ liệu (* : cải thiện có ý nghĩa thống kê, $p<0.05$)}
+  \centering\scriptsize
+  \renewcommand{\arraystretch}{1.0}
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{l l cc cc cc cc}
+    \toprule
+    & & \multicolumn{2}{c}{\textbf{Ali-Display}} & \multicolumn{2}{c}{\textbf{Epinions}} & \multicolumn{2}{c}{\textbf{Food}} & \multicolumn{2}{c}{\textbf{Gowalla}} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+    & \textbf{Mô hình} & NDCG & Recall & NDCG & Recall & NDCG & Recall & NDCG & Recall \\
+    \midrule
+    \multirow{4}{*}{\shortstack[l]{Không\\attention}}
+      & MF          & 0.0606 & 0.1114 & 0.0518 & 0.0853 & 0.0186 & 0.0317 & 0.0935 & 0.1334 \\
+      & LightGCN    & 0.0640 & 0.1201 & 0.0530 & 0.0881 & 0.0301 & \underline{0.0499} & 0.1129 & 0.1594 \\
+      & LightGCN++  & 0.0571 & 0.1058 & \underline{0.0566} & 0.0915 & 0.0299 & 0.0479 & \underline{0.1175} & \underline{0.1642} \\
+      & ReducedGCN  & \underline{0.0654} & \underline{0.1216} & 0.0550 & \underline{0.0922} & \underline{0.0303} & 0.0490 & 0.1136 & 0.1600 \\
+    \midrule
+    \multirow{4}{*}{Attention}
+      & GAT         & 0.0472 & 0.0881 & 0.0427 & 0.0727 & 0.0236 & 0.0390 & 0.0846 & 0.1246 \\
+      & NGAT4Rec    & 0.0631 & 0.1188 & 0.0540 & 0.0888 & 0.0290 & 0.0480 & 0.1078 & 0.1524 \\
+      & MGFormer    & 0.0649 & 0.1083 & 0.0542 & 0.0854 & 0.0260 & 0.0394 & 0.0973 & 0.1306 \\
+      & RankFormer  & 0.0652 & 0.1208 & 0.0554 & 0.0895 & 0.0247 & 0.0424 & 0.1093 & 0.1589 \\
+    \midrule
+    \rowcolor{hustmain!10}
+      & \textbf{TopKGAT} & \textbf{0.0689}* & \textbf{0.1266}* & \textbf{0.0592}* & \textbf{0.0962}* & \textbf{0.0312}* & \textbf{0.0508}* & \textbf{0.1189}* & \textbf{0.1660}* \\
+      & \textit{Cải thiện} & \textit{5.33\%} & \textit{4.10\%} & \textit{4.51\%} & \textit{4.32\%} & \textit{3.09\%} & \textit{1.80\%} & \textit{1.19\%} & \textit{1.13\%} \\
+    \bottomrule
+  \end{tabular}
+  \vskip-6pt
+  \hustcaption[Bảng]{NDCG@20 / Recall@20 (Bảng 2 của bài báo). In đậm: tốt nhất; gạch chân: tốt nhì.}
+  \vskip-8pt
+  \raggedright\footnotesize
+  \begin{itemize}\setlength{\itemsep}{0pt}
+    \item Trung bình \textbf{+3.53\% NDCG@20}, \textbf{+2.84\% Recall@20} so với baseline tốt nhất; cải thiện nhỏ dần trên dữ liệu lớn (Gowalla).
+    \item GAT gốc thua cả MF (mô hình không dùng đồ thị) trên phần lớn dữ liệu; transformer (MGFormer, RankFormer) không ổn định, có lúc thua LightGCN.
+  \end{itemize}
+\end{frame}
+
+\subsection{RQ2: Ablation}
+\begin{frame}{RQ2 -- Vai trò của $\omega(\cdot)$ và $\beta$}{Bỏ từng thành phần, thay bằng phần tương ứng của GAT gốc: w/o-$\omega$ dùng softmax, w/o-$\beta$ đặt $\beta=0$}
+  \centering\scriptsize
+  \renewcommand{\arraystretch}{1.15}
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{l cc cc cc cc cc}
+    \toprule
+    & & & \multicolumn{2}{c}{\textbf{Ali-Display}} & \multicolumn{2}{c}{\textbf{Epinions}} & \multicolumn{2}{c}{\textbf{Food}} & \multicolumn{2}{c}{\textbf{Gowalla}} \\
+    \cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+    \textbf{Biến thể} & $\beta$ & $\omega$ & NDCG & Recall & NDCG & Recall & NDCG & Recall & NDCG & Recall \\
+    \midrule
+    w/o-$\omega$\&$\beta$ &            &            & 0.0512 & 0.0998 & 0.0313 & 0.0561 & 0.0105 & 0.0186 & 0.0648 & 0.1047 \\
+    w/o-$\omega$          & \checkmark &            & 0.0493 & 0.1010 & 0.0291 & 0.0532 & 0.0163 & 0.0273 & 0.0593 & 0.0942 \\
+    w/o-$\beta$           &            & \checkmark & 0.0664 & 0.1243 & 0.0531 & 0.0882 & 0.0304 & 0.0494 & 0.1181 & 0.1648 \\
+    \rowcolor{hustmain!10}
+    \textbf{TopKGAT}      & \checkmark & \checkmark & \textbf{0.0689} & \textbf{0.1266} & \textbf{0.0592} & \textbf{0.0962} & \textbf{0.0312} & \textbf{0.0508} & \textbf{0.1189} & \textbf{0.1660} \\
+    \bottomrule
+  \end{tabular}
+  \hustcaption[Bảng]{Kết quả ablation (Bảng 3 của bài báo), NDCG@20 / Recall@20.}
+  \raggedright
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Hàm kích hoạt $\omega$ là thành phần chính}
+        \footnotesize Thay $\omega$ bằng softmax, hiệu năng giảm mạnh trên mọi dữ liệu (Gowalla: $0.1189\to0.0593$, mất một nửa). Ưu tiên item ở ranh giới Top-K mới là điều quan trọng.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{$\beta$ chỉ có ích khi đi cùng $\omega$}
+        \footnotesize Không có $\omega$ thì thêm $\beta$ không giúp, thậm chí gây hại: ngưỡng chỉ có ý nghĩa khi có hàm $4\sigma'$ “đo khoảng cách tới ngưỡng”. Có $\omega$, $\beta$ cải thiện NDCG từ 0.7\% (Gowalla) tới 11.5\% (Epinions).
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{RQ3: Số tầng}
+\begin{frame}{RQ3 -- Ảnh hưởng của số tầng $L$}{NDCG@20 khi thay đổi $L\in\{1,\dots,5\}$}
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/fig2-layers.png}
+  \vskip-4pt
+  \hustcaption{Hiệu năng theo số tầng (Hình 2 của bài báo).}
+  \vskip-4pt
+  \raggedright
+  \begin{itemize}\footnotesize\setlength{\itemsep}{1pt}
+    \item Xu hướng chung: \textbf{tăng rồi giảm}; tốt nhất ở $L=3$ (Gowalla) hoặc $L=3$--$4$ (các dữ liệu còn lại).
+    \item Ít tầng: mỗi node chỉ “nhìn thấy” láng giềng trực tiếp; thêm tầng thì nhìn xa hơn trên đồ thị (multi-hop, kiểu “bạn của bạn”).
+    \item Quá nhiều tầng: over-smoothing (embedding các node dần giống nhau), nhiễu từ node ở xa tăng nhanh, và số tham số $\beta$ ($L\times n$) tăng nên khó huấn luyện hơn.
+  \end{itemize}
+\end{frame}
+
+\subsection{RQ4: Phân tích ngưỡng}
+\begin{frame}{RQ4 -- Ngưỡng $\bul$ học được “nhắm” vào vị trí nào?}{$\bul$ đứng ở hạng thứ mấy giữa các điểm $s^{(l)}_{ui}$ = giá trị $K$ mà tầng đó ngầm tối ưu (Ali-Display)}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[height=0.47\textheight]{figures/fig3-beta-degree-2x2.png}
+      \vskip-4pt
+      \hustcaption{Theo bậc của user, từng tầng (Hình 3 của bài báo).}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[height=0.47\textheight]{figures/fig4-beta-epoch.png}
+      \vskip-4pt
+      \hustcaption{Theo epoch huấn luyện, trục log (Hình 4 của bài báo).}
+    \end{column}
+  \end{columns}
+  \vskip-6pt
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0pt}
+    \item \textbf{Theo tầng}: tầng đầu có $K$ nhỏ (chăm chút vài item đầu danh sách), tầng sau có $K$ lớn hơn (xử lý các item “lưng chừng”).
+    \item \textbf{Theo user}: ở tầng nông, user nhiều tương tác có $K$ lớn hơn; ở tầng sâu quan hệ này phức tạp hơn.
+    \item \textbf{Theo thời gian}: $K$ của mọi tầng giảm dần khi huấn luyện, tức mô hình ngày càng tập trung vào các vị trí đầu danh sách.
+  \end{itemize}
+\end{frame}
+
+%% =====================================================================
+\section[Đánh giá]{Đánh giá \& kết luận}
+%% =====================================================================
+
+\subsection{Nhận xét}
+\begin{frame}{Nhận xét về bài báo và mã nguồn}{Điểm mạnh, hạn chế và câu hỏi mở}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \begin{exampleblock}{Điểm mạnh}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item Thiết kế \textbf{có cơ sở}: kiến trúc suy ra từ gradient của metric, mỗi thành phần đều giải thích được vì sao có mặt.
+          \item \textbf{Gọn nhẹ}: không ma trận trọng số, tính trên cạnh $O(L|\mathcal{D}|d)$; lớp TopKGAT chỉ khoảng 10 dòng code.
+          \item \textbf{Diễn giải được}: thứ hạng của $\bul$ cho biết mỗi tầng đang tối ưu cho $K$ bằng bao nhiêu.
+          \item Vượt baseline trên cả 4 dữ liệu.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \begin{alertblock}{Hạn chế \& câu hỏi mở}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item \textbf{Kiến trúc và loss chưa thống nhất}: kiến trúc nhắm Precision@K, nhưng tham số lại học bằng BPR (tối ưu toàn bộ thứ hạng, đúng điểm yếu đã chỉ ra ở RankFormer).
+          \item \textbf{$K$ không có trong mô hình}: $\bul$ học tự do, không gắn với $K=20$ khi đánh giá; Hình 3 (tầng 1: hạng $\le15$) và Hình 4 (tầng 1: $\approx130$) khó đối chiếu.
+          \item \textbf{Band-pass khá “phẳng” trong code}: $s$ là cosine, $\beta=\tanh(\cdot)$ nên $s-\beta\in(-2,2)$ và $\omega\in(0.42,1]$; khi $\beta=0$ thì $\omega\in[0.79,1]$, gần như hằng số. Chênh lệch giữa item gần/xa ngưỡng nhỏ hơn nhiều so với hình minh hoạ.
+          \item Cải thiện nhỏ trên dữ liệu lớn (Gowalla $\approx$1.2\%); không báo độ lệch chuẩn qua nhiều lần chạy, không đo thời gian/bộ nhớ.
+          \item $\tau=\lambda=1$ làm mất số hạng residual $(1-\tau\lambda)\z^{(l)}$, chưa được phân tích.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Kết luận}
+\begin{frame}{Kết luận}
+  \small
+  \vskip-8pt
+  \begin{block}{Tóm tắt}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{TopKGAT} là graph attention network suy ra trực tiếp từ \emph{gradient ascent} của Precision@K khả vi: mỗi tầng là một bước tối ưu metric top-K.
+      \item Hai thành phần then chốt: hàm kích hoạt \textbf{band-pass} $\omega=4\sigma'$ và \textbf{ngưỡng học được} $\bul$ theo user và tầng.
+      \item Tổng quát hoá LightGCN ($\omega\equiv1,\beta=0$) và NGAT4Rec ($\omega=\mathrm{ReLU},\beta=0$).
+      \item Kết quả: tốt nhất trên 4 bộ dữ liệu, trung bình +3.53\% NDCG@20 và +2.84\% Recall@20.
+    \end{itemize}
+  \end{block}
+  \vskip 4pt
+  \begin{exampleblock}{Hướng mở}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item Áp dụng “thiết kế kiến trúc từ metric” cho metric khác (NDCG, MRR) và bài toán khác (gợi ý tuần tự, đa phương thức).
+      \item Huấn luyện bằng loss nhắm top-K (vd.\ SL@K\cite{yang2025breaking}) để kiến trúc và mục tiêu học thống nhất với nhau.
+      \item Đưa $K$ vào mô hình một cách tường minh, kiểm chứng trên dữ liệu quy mô công nghiệp.
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+%% ------------------------------------------------------------- Tài liệu tham khảo
+\nocite{chen2026topkgat}
+\begin{hustreferencesframe}[from=1, to=5]
+\end{hustreferencesframe}
+
+\begin{hustreferencesframe}[from=6, to=10]
+\end{hustreferencesframe}
+
+%% ------------------------------------------------------------- Cảm ơn
+\begin{hustdarkframe}
+  \centering
+  \vspace*{0.2\paperheight}
+  {\Huge\bfseries\color{white} CẢM ƠN THẦY CÔ\\VÀ CÁC BẠN ĐÃ LẮNG NGHE!\par}
+  \vspace{1.5em}
+  {\large\color{white!85} Q \& A\par}
+\end{hustdarkframe}
+
+\end{document}

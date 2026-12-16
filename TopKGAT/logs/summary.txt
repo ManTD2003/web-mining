@@ -1,0 +1,32 @@
+[2026-12-10 12:31:21] START Ali-Display
+[2026-12-10 12:31:59] END Ali-Display rc=0 elapsed=38s
+===== Test Result(at 1220 epoch) =====
+ndcg@1 = 0.034224, recall@1 = 0.034224, pre@1 = 0.034224
+ndcg@3 = 0.038013, recall@3 = 0.042122, pre@3 = 0.027722
+ndcg@5 = 0.044432, recall@5 = 0.055896, pre@5 = 0.023667
+ndcg@10 = 0.056243, recall@10 = 0.086382, pre@10 = 0.018678
+ndcg@20 = 0.068736, recall@20 = 0.126499, pre@20 = 0.013892
+[2026-12-10 12:31:59] START Epinions
+[2026-12-10 12:33:02] END Epinions rc=0 elapsed=63s
+===== Test Result(at 1480 epoch) =====
+ndcg@1 = 0.039817, recall@1 = 0.039817, pre@1 = 0.039817
+ndcg@3 = 0.039341, recall@3 = 0.040667, pre@3 = 0.033148
+ndcg@5 = 0.041288, recall@5 = 0.045844, pre@5 = 0.028650
+ndcg@10 = 0.048334, recall@10 = 0.064343, pre@10 = 0.023151
+ndcg@20 = 0.058979, recall@20 = 0.095691, pre@20 = 0.018058
+[2026-12-10 12:33:02] START Food
+[2026-12-10 12:34:59] END Food rc=0 elapsed=117s
+===== Test Result(at 2000 epoch) =====
+ndcg@1 = 0.022533, recall@1 = 0.022533, pre@1 = 0.022533
+ndcg@3 = 0.021841, recall@3 = 0.022323, pre@3 = 0.019209
+ndcg@5 = 0.022137, recall@5 = 0.023871, pre@5 = 0.016644
+ndcg@10 = 0.025576, recall@10 = 0.033423, pre@10 = 0.014242
+ndcg@20 = 0.031220, recall@20 = 0.050751, pre@20 = 0.011753
+[2026-12-10 12:34:59] START Gowalla
+[2026-12-10 12:42:43] END Gowalla rc=0 elapsed=464s
+===== Test Result(at 1980 epoch) =====
+ndcg@1 = 0.114501, recall@1 = 0.114501, pre@1 = 0.114501
+ndcg@3 = 0.099240, recall@3 = 0.096787, pre@3 = 0.086901
+ndcg@5 = 0.098135, recall@5 = 0.100223, pre@5 = 0.074156
+ndcg@10 = 0.104232, recall@10 = 0.121871, pre@10 = 0.057385
+ndcg@20 = 0.118947, recall@20 = 0.166316, pre@20 = 0.043211

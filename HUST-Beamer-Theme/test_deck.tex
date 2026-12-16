@@ -1,0 +1,506 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+%% Use the official HUST theme
+%% Options:
+%%   color       = blue | red
+%%   font        = lato | arial | times | cm
+%%   titlefont   = same | avantgarde
+%%   footerlogo  = full | mark | wordmark | hust | none
+%%   bar         = thin | thick
+%%   titlepage   = cover | solid | light | dark | welcome
+%%   coverbg     = solid | light
+%%   sectionpage = none | panel
+%%   numbering   = none | plain | fraction
+%%   progressbar = on | off
+%%   footer      = <custom footer text>
+%%   footerleft  = <custom left text>
+%%   logolayout  = 1 | 2 | 3 | 4a | 4b
+\usetheme[
+  color=blue,
+  font=lato,
+  titlefont=avantgarde,
+  footerlogo=mark,
+  bar=thin,
+  titlepage=cover,
+  sectionpage=panel,
+  numbering=fraction,
+  progressbar=on,
+  dateaddress=on,
+  address={Hà Nội},
+  logolayout=2,
+  logo2image=fami-shield.png,
+  logo2vn={KHOA TOÁN - TIN},
+  logo2en={Faculty of Mathematics and Informatics},
+  logo2color=famiblue,
+  logo2layout=1,
+  headerlogo=fami-shield.png,
+  framebg=on,
+  footermeta=on
+]{HUST}
+
+%% ------------------------------------------------------------- Modular Academic & UX Setup
+%% Enable minted (first pass caches _minted/; subsequent passes auto-use [frozencache] -> ~4s faster)
+\def\hustmintedmode{auto}
+\input{hust-setup}
+
+\usepackage[backend=biber,style=numeric,sorting=none,maxcitenames=2,mincitenames=1]{biblatex}
+\addbibresource{refs.bib}
+
+\title[Xây dựng mẫu trình chiếu Beamer chuẩn nhận diện HUST]{{\normalsize ĐỒ ÁN TỐT NGHIỆP CỬ NHÂN}\\[5pt] {\bfseries Xây dựng mẫu trình chiếu Beamer chuẩn nhận diện HUST}}
+\subtitle{Hệ thống trình chiếu LaTeX hiện đại, linh hoạt tỉ lệ và kích thước phông chữ}
+\author[Nguyễn Văn A]{Nguyễn Văn A - 20231234 \\ GVHD: PGS. TS. Lê Văn Thu C}
+\institute{Khoa Toán - Tin,\\Đại học Bách khoa Hà Nội}
+\date{\today}
+
+\begin{document}
+
+%% ------------------------------------------------------------- 0a. Welcome Screen 1: Normal bg-dark
+\begin{hustwelcomeframe}
+\end{hustwelcomeframe}
+
+%% ------------------------------------------------------------- 0b. Welcome Screen 2: Modified bg-background showcase
+\begin{hustwelcomeframe}[bg=background, footer={DEMO SHOWCASE}]
+\end{hustwelcomeframe}
+
+%% ------------------------------------------------------------- 1. Title Slide (Image 1)
+\hustsetup{slogantext={}}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+%% ------------------------------------------------------------- 2. Outline (No Progress Bar on TOC)
+\begin{frame}[noprogressbar]{\husttoctitle}{\husttocsubtitle}
+  \tableofcontents[split=3,hideallsubsections]
+\end{frame}
+
+%% ------------------------------------------------------------- Section 1
+\section[Quy chuẩn]{Giới thiệu \& quy chuẩn}
+\subsection{Hệ thống nhận diện thương hiệu}
+\begin{frame}{Tạo cụm logo động theo sổ tay thương hiệu}{Quy chuẩn Hình 7 (Việt - Anh) và Hình 9 (Đơn vị thành viên)}
+  \scriptsize
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{1. Cụm chính thức Việt - Anh (Hình 7):}
+      \vskip0.3em
+      \hustlogo[height=0.85cm]
+      \vskip0.7em
+      \textbf{2. Bản 2 dòng Việt - Anh (Hình 7b):}
+      \vskip0.3em
+      \hustlogo[height=0.85cm, layout=2, vn={ĐẠI HỌC\newline BÁCH KHOA HÀ NỘI}, en={HANOI UNIVERSITY\newline OF SCIENCE AND TECHNOLOGY}]
+      \vskip0.7em
+      \textbf{3. Đơn vị thành viên 1 dòng (Hình 9):}
+      \vskip0.3em
+      \hustlogo[height=0.85cm, unit={TRƯỜNG CƠ KHÍ}]
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{4a. Đơn vị 2 dòng -- ĐHBKHN 2 dòng (Đối xứng):}
+      \vskip0.3em
+      \hustlogo[height=0.85cm, layout=4a, unit={VIỆN CÔNG NGHỆ ĐIỀU KHIỂN\newline VÀ TỰ ĐỘNG HÓA}]
+      \vskip0.7em
+      \textbf{4b. Đơn vị 2 dòng -- ĐHBKHN 1 dòng (Căn giữa):}
+      \vskip0.3em
+      \hustlogo[height=0.85cm, layout=4b, unit={VIỆN CÔNG NGHỆ ĐIỀU KHIỂN\newline VÀ TỰ ĐỘNG HÓA}]
+      \vskip0.7em
+      \textbf{5. Cụm logo Khoa Toán - Tin (FaMI, Hình 3):}
+      \vskip0.3em
+      \hustlogo[image=fami-shield.png, height=0.85cm, vn={KHOA TOÁN - TIN}, en={Faculty of Mathematics and Informatics}, color=famiblue, equalwidth=false]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Hệ thống màu sắc nhận diện thương hiệu}
+\begin{frame}{Hệ thống màu sắc nhận diện thương hiệu HUST}{Bộ mã màu quy chuẩn theo Sổ tay thương hiệu Đại học Bách khoa Hà Nội}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \textbf{Màu sắc chủ đạo \& thứ cấp}:
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textcolor{HUSTNavy}{$\blacksquare$ \texttt{HUSTNavy} / \texttt{HUSTBlue}} (\texttt{\#003366})\\
+          \scriptsize Xanh lam đậm biểu trưng tri thức và công nghệ.
+        \item \textcolor{HUSTRed}{$\blacksquare$ \texttt{HUSTRed} / \texttt{HUSTCrimson}} (\texttt{\#CE1628})\\
+          \scriptsize Đỏ cờ nhận diện cốt lõi của ĐHBK Hà Nội.
+        \item \textcolor{HUSTYellow}{$\blacksquare$ \texttt{HUSTYellow}} (\texttt{\#F3C108})\\
+          \scriptsize Vàng sao mang lại sự tươi sáng, nhiệt huyết.
+        \item \textcolor{HUSTOrange}{$\blacksquare$ \texttt{HUSTOrange}} (\texttt{\#F57F20})\\
+          \scriptsize Cam năng động bổ trợ cho các khối ví dụ.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{Màu trung tính \& sắc thái bổ trợ}:
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textcolor{HUSTBlack}{$\blacksquare$ \texttt{HUSTBlack}} (\texttt{\#231F20})\\
+          \scriptsize Đen nhận diện tiêu chuẩn thay thế đen thuần 100\%.
+        \item \textcolor{HUSTLightBlue}{$\blacksquare$ \texttt{HUSTLightBlue}} (\texttt{\#5B9BD5})\\
+          \scriptsize Xanh nhạt dùng cho thanh tiến trình và biểu đồ.
+        \item \textcolor{HUSTLightRed}{$\blacksquare$ \texttt{HUSTLightRed}} (\texttt{\#F05C5D})\\
+          \scriptsize Đỏ nhạt cho các trạng thái chuyển tiếp.
+        \item \textcolor{HUSTPink}{$\blacksquare$ \texttt{HUSTPink}} (\texttt{RGB 192, 32, 53}) / \textcolor{HUSTGrey}{\texttt{HUSTGrey}} (\texttt{\#A6A6A6})
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% ------------------------------------------------------------- Section 2
+\section[Giải thuật]{Các khối nội dung \& giải thuật}
+\subsection{Các loại khối hiển thị}
+\begin{frame}{Các loại khối hiển thị (Beamer blocks)}{Đồng bộ màu sắc nhận diện thương hiệu}
+  \begin{block}{Khối tiêu chuẩn (hustmain)}
+    Khối định nghĩa hoặc thông tin quan trọng được làm nổi bật với màu xanh nhận diện của trường.
+  \end{block}
+
+  \begin{alertblock}{Khối cảnh báo (hustalert)}
+    Khối cảnh báo hoặc kết luận then chốt sử dụng màu đỏ thương hiệu HUST.
+  \end{alertblock}
+
+  \begin{exampleblock}{Khối ví dụ (hustorange)}
+    Ví dụ minh họa, mã nguồn hoặc kết quả thực nghiệm với màu cam nhận diện HUST.
+  \end{exampleblock}
+\end{frame}
+
+\subsection{Môi trường định nghĩa \& khối ghi chú}
+\begin{frame}{Môi trường định nghĩa và khối ghi chú}{Đồng bộ màu sắc nhận diện và chú thích tự động}
+  \begin{definition}[Phép toán hai ngôi]
+    Cho tập $X \neq \varnothing$. Một \note{phép toán hai ngôi}{Một ánh xạ từ $X^2 \to X$ gán mỗi cặp phần tử $(x, y)$ thành một phần tử $x * y \in X$.} trên tập $X$, ký hiệu là $*$, là một quy tắc biến đổi mỗi cặp phần tử $(x, y) \in X^2$ thành phần tử $x * y \in X$. Nói cách khác, phép toán $*$ là một ánh xạ:
+    \[
+      (*) : X^2 \longrightarrow X, \quad (x, y) \longmapsto x * y
+    \]
+  \end{definition}
+
+  \begin{exampleblock}{Nhận xét quan trọng}
+    \warning Các môi trường khối và toán học chuẩn của Beamer (\texttt{block}, \texttt{definition}, \texttt{theorem}, \texttt{exampleblock}) được tinh chỉnh tự động theo bảng màu thương hiệu HUST, hỗ trợ đánh số và tham chiếu chéo thông minh qua \texttt{cleveref}.
+  \end{exampleblock}
+\end{frame}
+
+\subsection{Môi trường toán học chuẩn Beamer}
+\begin{frame}{Môi trường toán học chuẩn Beamer}{Bộ môi trường định lý, bổ đề, ví dụ và chứng minh đồng bộ}
+  \scriptsize
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{theorem}[Hội tụ nghiệm Pareto]
+        Dãy lặp $\{x_k\}$ sinh bởi thuật toán MPG-E hội tụ yếu về nghiệm tối ưu $x^* \in C$.
+      \end{theorem}
+      \vskip 2pt
+      \begin{exampleblock}{Tính đơn điệu}
+        Hàm khoảng cách $\|x_k - x^*\|$ giảm đơn điệu theo chỉ số bước lặp $k$.
+      \end{exampleblock}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{lemma}[Bất đẳng thức chiếu]
+        Với mọi $z \in \mathcal{X}$, ta có $\innerp{x - \mathrm{Proj}_{\mathcal{X}}(x)}{\mathrm{Proj}_{\mathcal{X}}(x) - z} \ge 0$.
+      \end{lemma}
+      \vskip 2pt
+      \begin{proof}
+        Áp dụng tính chất toán tử chiếu không giãn trên tập lồi đóng trong không gian Hilbert.
+      \end{proof}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Tùy biến danh sách (enumitem \& tasks)}
+\begin{frame}{Tùy biến danh sách với enumitem và tasks}{Đánh số dạng ô vuông nhận diện thương hiệu HUST}
+  \begin{definition}[Nghiệm Pareto]
+    \begin{hustsqlist}
+      \item $x^* \in C$ là \emph{nghiệm Pareto} nếu $\nexists x \in C$ sao cho $g_i(x) \le g_i(x^*)$ với mọi $i$ và $g_j(x) < g_j(x^*)$ tại ít nhất một chỉ số $j$. \label{def:pareto}
+      \item $\bar{x} \in C$ là \emph{nghiệm Pareto yếu} nếu $\nexists x \in C$ sao cho $g_i(x) < g_i(\bar{x})$ với mọi $i$.
+      \item Tập hợp tất cả các nghiệm Pareto được gọi là \emph{tập Pareto}. Ảnh của nó trong không gian mục tiêu được gọi là \emph{biên Pareto}.
+    \end{hustsqlist}
+  \end{definition}
+  \vskip 2pt
+  \textbf{Phân loại bài toán tối ưu với \texttt{tasks}} (gọi tùy biến với badge ô vuông chữ cái):
+  \begin{tasks}[label=\hustitemsq{\alph*}, label-width=18pt, item-indent=22pt, label-format={\bfseries\color{white}}](2)
+    \task Bài toán lồi đa mục tiêu nhiều biến
+    \task Bài toán không lồi với gradient
+    \task Điều kiện tối ưu Karush-Kuhn-Tucker
+    \task Thuật toán chiếu điểm gần kề
+  \end{tasks}
+\end{frame}
+
+\subsection{Toán học chuyên sâu \& biểu đồ TikZ}
+\begin{frame}{Toán học chuyên sâu, tích phân đường cong kín \& TikZ}{Công thức giải tích phức, đạo hàm và tham chiếu chéo}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      Áp dụng cho hàm giải tích $f(z)$ trên miền đơn liên có biên cong kín $C$:
+      \begin{equation}
+        \ointctrclockwise_{C} \frac{f(z)}{z - z_0}\,\mathrm{d}z = 2\pi i f(z_0) \label{eq:cauchy}
+      \end{equation}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Ký hiệu vector in đậm $\bm{w} \in \mathbb{C}^n$, đạo hàm $\odv{f}{z}$, đạo hàm riêng $\pdv{u}{x} = \pdv{v}{y}$.
+        \item Chuẩn $\norm{z}$, tích vô hướng $\innerp{u}{v}$, tích phân kép $\oiint_{\mathcal{S}} \bm{F}\cdot\mathrm{d}\bm{S}$.
+        \item Tham chiếu chéo tự động: \Cref{eq:cauchy} (hoặc \eqref{eq:cauchy}), \cref{def:pareto}, và \cref{fig:cauchy}.
+        \item Liên kết ngoài trực tiếp: \href{https://hust.edu.vn}{\underline{Trang chủ ĐHBK Hà Nội}}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.95, baseline=0]
+        \draw[->, >=Stealth, HUSTGray] (-1.8,0) -- (1.8,0) node[right, font=\tiny] {$\mathrm{Re}$};
+        \draw[->, >=Stealth, HUSTGray] (0,-1.4) -- (0,1.4) node[above, font=\tiny] {$\mathrm{Im}$};
+        \draw[thick, hustmain, postaction={decorate, decoration={markings, mark=at position 0.35 with {\arrow{Stealth}}}}]
+          (0,0) circle (1.0cm);
+        \fill[hustalert] (0.2, 0.3) circle (1.5pt) node[above right, font=\scriptsize] {$z_0$};
+        \node[hustmain, font=\scriptsize] at (-0.8, 0.8) {$C$};
+      \end{tikzpicture}
+      \vskip 2pt
+      \hustcaption[Hình][1]{Miền giải tích $C$}\label{fig:cauchy}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Bảng dữ liệu nâng cao}
+\begin{frame}{Bảng dữ liệu nâng cao với booktabs và tabularx}{Tự động dãn độ rộng cột, gộp ô hàng ngang và hàng dọc}
+  \small
+  So sánh hiệu năng thực nghiệm theo các nghiên cứu của Alvarez\cite{alvarez2024} và Bello-Cruz\cite{bellocruz2025}:
+  \vskip 0.3em
+  \centering
+  \begin{tabularx}{\textwidth}{l c c X r}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Số vòng lặp} & \textbf{Thời gian (s)} & \textbf{Ghi chú thuật toán} & \textbf{Độ chính xác} \\
+    \midrule
+    \multirow{2}{*}{Baseline} & 150 & 12.4 & Gradient Descent cổ điển & 87.5\% \\
+                              & 120 & 10.1 & Thêm điều kiện bước nhảy Armijo & 89.2\% \\
+    \midrule
+    \multirow{2}{*}{Quán tính} & 85  & 6.8  & Nesterov Accelerated Gradient & 93.4\% \\
+                               & 60  & 4.5  & Heavy-ball trong không gian Hilbert\cite{alvarez2024} & \textbf{95.1\%} \\
+    \midrule
+    \rowcolor{hustmain!10}
+    \textbf{MPG-E (Đề xuất)} & \textbf{38} & \textbf{2.9} & Chiếu gradient đa mục tiêu\cite{bellocruz2025} & \textbf{96.8\%} \\
+    \bottomrule
+  \end{tabularx}
+  \vskip 2pt
+  \hustcaption[Bảng][2.5]{So sánh hiệu năng thực nghiệm thuật toán}\label{tab:exp}
+\end{frame}
+
+\subsection{Mã giải thuật \& lập trình}
+\begin{frame}[fragile]{Biểu diễn giải thuật tối ưu hóa đa mục tiêu với algorithm2e, listings và minted trong trình chiếu khoa học}{Cấu trúc mã giả khoa học và khối mã nguồn tô màu cú pháp đa ngôn ngữ}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{minipage}{\linewidth}
+      \begin{algorithm}[H]
+        \scriptsize
+        \caption{Thuật toán MPG-E}\label{algo:mpg}
+        \KwIn{$x_0 \in \mathcal{X}$, $\beta \in (0,1)$, $\gamma > 0$}
+        \KwOut{Nghiệm Pareto yếu $x^*$}
+        \BlankLine
+        \For{$k = 0, 1, 2, \dots$}{
+          $d_k = \argmin_{d} \left\{ \max_i \innerp{\nabla f_i(x_k)}{d} + \frac{1}{2}\norm{d}^2 \right\}$\;
+          \If{$\norm{d_k} < \epsilon$}{
+            \Return $x_k$\;
+          }
+          $x_{k+1} = \mathrm{Proj}_{\mathcal{X}}(x_k + \alpha_k d_k)$\;
+        }
+      \end{algorithm}
+      \end{minipage}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+\begin{lstlisting}[style=hustcode, language=Python]
+import numpy as np
+def mpg_step(x, grad, alpha=0.01):
+    d_k = -np.mean(grad(x), axis=0)
+    return x + alpha * d_k
+\end{lstlisting}
+\vskip -4pt
+\hustcaption[Listing][1]{Hàm mục tiêu Python (\texttt{listings})}\label{lst:python}
+\vskip 2pt
+\begin{minted}{cpp}
+double clip_box(double x, double r) {
+    // Chieu len mien [-r, r]
+    return std::clamp(x, -r, r);
+}
+\end{minted}
+\vskip -4pt
+\hustcaption[Listing][2]{Hàm C++ (\texttt{minted}, cần Python \& \texttt{-shell-escape})}\label{lst:cpp}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% ------------------------------------------------------------- Section 3: Biber / BibLaTeX Citations
+\section{Trích dẫn \& tài liệu tham khảo}
+\subsection{Bố cục wrapfig \& trích dẫn}
+\begin{frame}{Trích dẫn tài liệu với bố cục wrapfig}{Bọc văn bản xung quanh logo với số dòng quy định}
+  \begin{wrapfigure}[8]{r}{0.16\textwidth}
+    \vspace{-1.2em}
+    \centering
+    \includegraphics[width=0.13\textwidth]{assets/hust-shield.png}
+  \end{wrapfigure}
+  Nghiên cứu về phương pháp tối ưu hóa đa mục tiêu được đề xuất bởi Bello-Cruz và cộng sự\cite{bellocruz2025} nhằm giải quyết bài toán tìm điểm hữu hiệu trong không gian Hilbert. Mẫu trình chiếu Beamer được phát triển tại \note{ĐHBK Hà Nội}{Trường đại học kỹ thuật hàng đầu Việt Nam, thành lập 1956}\cite{hust2026} với hệ thống nhận diện đồng bộ.
+
+  Hình ảnh huy hiệu compa và ngôi sao ở bên phải được bao bọc bởi chính xác 6 dòng văn bản nhờ gói \texttt{wrapfig}, đảm bảo sự hài hòa về mặt thị giác trên khung hình thuyết trình.
+\end{frame}
+
+\subsection{Phương pháp tối ưu hóa đa mục tiêu}
+\begin{frame}{Nghiên cứu tối ưu hóa đa mục tiêu}{Hệ thống tham chiếu chéo toàn diện và trích dẫn tự động}
+  Xét bài toán tối ưu hóa đa mục tiêu với tập ràng buộc $C \subset \mathbb{R}^n$:
+  \begin{equation}
+    \min_{x \in C} \; F(x) = \big(f_1(x), f_2(x), \dots, f_m(x)\big) \label{eq:mop}
+  \end{equation}
+  Nghiên cứu của Bello-Cruz và cộng sự\cite{bellocruz2025} giải quyết \Cref{eq:mop} theo tiêu chuẩn \cref{def:pareto}:
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \textbf{Mô hình \& hình học}: Bài toán \Cref{eq:mop} liên kết với miền giải tích \cref{fig:cauchy} qua công thức tích phân vi phân \eqref{eq:cauchy}.
+    \item \textbf{Thuật toán \& cài đặt}: Quy trình giải lặp quán tính\cite{alvarez2024} được đặc tả tại \cref{algo:mpg}, mã nguồn mẫu tại \cref{lst:python} và \cref{lst:cpp}.
+    \item \textbf{Hiệu năng thực nghiệm}: Bảng so sánh \cref{tab:exp} khẳng định thuật toán hội tụ về nghiệm Pareto \cref{def:pareto} trên hệ thống chuẩn\cite{hust2026}.
+    \item \textbf{Chân trang thông minh}: Cụm trích dẫn tránh logo (\texttt{footerlogo=mark}), tự động rút gọn \texttt{...} trên 1 dòng.
+  \end{itemize}
+\end{frame}
+
+\subsection{Thuật toán quán tính trong không gian Hilbert}
+\begin{frame}{Nhiều trích dẫn trên cùng một slide}{Khóa tối đa 4 dòng chân trang: tự động chia 2 cột và rút gọn \texttt{...} khi có $>4$ mục}
+  Các thuật toán giải bài toán tối ưu với định dạng \texttt{tasks} mặc định:
+  \begin{tasks}(2)
+    \task Phương pháp gradient gần kề\cite{bellocruz2025}
+    \task Thuật toán quán tính Hilbert\cite{alvarez2024}
+    \task Chuẩn hóa nhận diện ĐHBK Hà Nội\cite{hust2026}
+    \task Phương pháp đối ngẫu tăng tốc\cite{nesterov2018}
+  \end{tasks}
+  \vskip 0.5em
+  \begin{itemize}
+    \item Môi trường \texttt{tasks} mặc định kế thừa dấu đầu dòng hình vuông đặc trưng của Beamer itemize.
+    \begin{itemize}[nosep]
+      \item Hộp chân trang khóa tối đa \textbf{4 dòng}: tự động rút gọn tên bài báo dài bằng \texttt{...} và chuyển sang \note{bố cục 2 cột}{Tự động kích hoạt khi số trích dẫn và ghi chú trên slide vượt quá 4 dòng} (tối đa 8 mục).
+      \item Phân cấp danh sách cấp 3 (dùng \texttt{enumerate} để \note{đánh số La Mã}{Bộ đếm cấp 3 tự động tăng i, ii, iii chính xác} tự động tăng chính xác):
+      \begin{enumerate}[label = \roman*)]
+        \item Bước kiểm thử thứ nhất (\texttt{i})
+        \item Bước kiểm thử kế tiếp tự động tăng đúng số (\texttt{ii})
+      \end{enumerate}
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+%% ------------------------------------------------------------- Section 4 (Tắt panel slide để minh họa tùy chọn)
+\hustsection[panel=false, alias=Tùy biến]
+\section{Tùy biến \& linh hoạt}
+
+\subsection{Bảng tùy chọn theme HUST}
+\begin{frame}{Các tùy chọn của gói theme}{Tùy biến dễ dàng qua \texttt{\textbackslash usetheme} hoặc \texttt{\textbackslash hustsetup}}
+  \scriptsize
+  \centering
+  \begin{tabularx}{\textwidth}{>{\ttfamily\bfseries\color{hustmain}}r >{\small\raggedright\arraybackslash}X}
+    color       & \texttt{blue} (mặc định) hoặc \texttt{red}. \\
+    font        & \texttt{lato} (mặc định), \texttt{cm}, \texttt{times}, hoặc \texttt{arial}. \\
+    titlefont   & \texttt{avantgarde} (mặc định theo sổ tay) hoặc \texttt{same}. \\
+    titlepage   & \texttt{cover} (nền chấm đậm), \texttt{light} (nền chấm mờ cho 4:3), \texttt{solid} (nền màu đặc), \texttt{dark}, \texttt{welcome}. \\
+    bar         & \texttt{thin} (thanh mảnh) hoặc \texttt{thick} (thanh dày cho phụ đề). \\
+    progressbar & \texttt{on} (bật thanh tiến trình) hoặc \texttt{off}. \\
+    sectionpage & \texttt{panel} (tạo trang chuyển mục) hoặc \texttt{none}. \\
+    footermeta  & \texttt{on} (hiện tác giả, tiêu đề, ngày ngắn ở chân trang) hoặc \texttt{off}. \\
+    headerright & \texttt{off}, \texttt{pagenumber} (số trang lên góc phải tiêu đề), \texttt{logo} (\texttt{headerlogo=...}). \\
+    framebg     & \texttt{on} (họa tiết thoi chéo Sổ tay trang 1 cho frame \& panel) hoặc \texttt{off}. \\
+    slogan      & \texttt{on} (hiển thị ONE LOVE. ONE FUTURE.) hoặc \texttt{off}. \\
+    footerlogo  & \texttt{full}, \texttt{mark}, \texttt{wordmark}, \texttt{hust}, hoặc \texttt{none}. \\
+    numbering   & \texttt{fraction} ($n/N$), \texttt{plain} ($n$), hoặc \texttt{none}. \\
+    logolayout  & \texttt{1} (1 dòng), \texttt{2} (2 dòng), \texttt{3} (đơn vị 1 dòng), \texttt{4a}, \texttt{4b}. \\
+    unit        & Tên trường/viện thành viên (1 dòng hoặc 2 dòng kèm \texttt{\textbackslash newline}). \\
+    dateaddress & \texttt{on} (kèm địa danh tiếng Việt) hoặc \texttt{off}. \\
+    address     & Địa danh đi kèm ngày tháng (ví dụ: \texttt{\{Hà Nội\}}). \\
+  \end{tabularx}
+\end{frame}
+
+\subsection{Các kiểu khung hình (Frame Types)}
+\begin{frame}{Các kiểu khung hình và môi trường slide}{Danh mục khung hình chuyên dụng kèm tùy chọn đối số}
+  \scriptsize
+  \centering
+  \begin{tabularx}{\textwidth}{>{\ttfamily\bfseries\color{hustmain}}r >{\small\raggedright\arraybackslash}X}
+    frame               & Khung cơ bản: \texttt{[t|c|b]}, \texttt{[plain]}, \texttt{[fragile]}, \texttt{[noframenumbering]}, \texttt{[noprogressbar]}. \\
+    hustwelcomeframe    & Khung mở đầu / chào mừng: \texttt{[bg=dark|background|cover]}, \texttt{[footer=true|false]}. \\
+    hustdarkframe       & Khung nền màu đậm nhận diện thương hiệu (slide kết luận, Q\&A). \\
+    hustbackgroundframe & Khung nền hoa văn chìm dải sóng đồ họa HUST toàn trang. \\
+    hustreferencesframe & Khung tài liệu tham khảo phân trang thủ công: \texttt{[from=N, to=M]}. \\
+    hustsection         & Điều khiển bật/tắt slide chuyển mục cho \texttt{\textbackslash section}: \texttt{[panel=true|false]}. \\
+    \textbackslash note & Ghi chú chân trang chữ cái ($a, b, \dots$) đồng bộ vị trí cùng \texttt{\textbackslash cite}. \\
+  \end{tabularx}
+\end{frame}
+
+\subsection{Gợi ý phối màu \& tỉ lệ Beamer}
+\begin{frame}{Gợi ý phối màu và tỉ lệ hiển thị Beamer}{Hệ màu bổ trợ mở rộng, phông chữ và các tỉ lệ màn hình hỗ trợ}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Màu nền gợi ý}:
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item \colorbox{hustmain!8}{\texttt{hustmain!8}}: Nền khối tiêu chuẩn (\texttt{block}).
+        \item \colorbox{hustalert!10}{\texttt{hustalert!10}}: Nền khối cảnh báo (\texttt{alertblock}).
+        \item \colorbox{hustexample!12}{\texttt{hustexample!12}}: Nền khối ví dụ (\texttt{exampleblock}).
+      \end{itemize}
+      \vskip 0.3em
+      \textbf{Khuyến nghị phông chữ}:
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item \texttt{lato}: Hiện đại, bài giảng công nghệ.
+        \item \texttt{cm}: Kinh điển, chuẩn công thức toán.
+        \item \texttt{times}: Trang trọng, đồ án tốt nghiệp.
+        \item \texttt{arial}: Nét đậm, dễ đọc từ khoảng cách xa.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{Tất cả tỉ lệ Beamer hỗ trợ}:
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item \texttt{169}: 16:9 widescreen màn hình LED, TV.
+        \item \texttt{1610}: 16:10 màn hình laptop hiện đại.
+        \item \texttt{149}: 14:9 tỉ lệ trung gian cân đối.
+        \item \texttt{54}: 5:4 màn hình máy trạm chuyên dụng.
+        \item \texttt{43}: 4:3 máy chiếu truyền thống.
+        \item \texttt{32}: 3:2 máy tính bảng Surface.
+        \item \texttt{141}: 1.41:1 chuẩn tương đương khổ giấy A4.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Yêu cầu cài đặt \& biên dịch}
+\begin{frame}{Yêu cầu phần mềm và quy trình biên dịch}{Hướng dẫn thiết lập môi trường TeXstudio, MiKTeX và Overleaf}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \textbf{1. Phần mềm \& Ứng dụng hỗ trợ}:
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item \textbf{TeXstudio} (Khuyến nghị sử dụng offline).
+        \item \textbf{MiKTeX / TeX Live} (Hệ phân phối LaTeX).
+        \item \textbf{Overleaf}: Hoạt động trực tiếp trên trình duyệt.
+      \end{itemize}
+      \vskip 0.3em
+      \textbf{2. Trình biên dịch bắt buộc}:
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item \textbf{LuaLaTeX} (Khuyến nghị số 1) hoặc \textbf{XeLaTeX} để nạp phông hệ thống và tiếng Việt Unicode.
+        \item Không dùng \texttt{pdfLaTeX} (không nạp được OTF/TTF).
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{3. Trình xử lý tài liệu tham khảo}:
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Sử dụng \textbf{Biber} kết hợp gói \texttt{biblatex}.
+        \item Quy trình biên dịch:
+          \[
+            \text{Lua\LaTeX} \longrightarrow \text{Biber} \longrightarrow \text{Lua\LaTeX}
+          \]
+      \end{itemize}
+      \vskip 0.3em
+      \textbf{4. Cấu hình TeXstudio (1 chạm)}:
+      \begin{itemize}\scriptsize\setlength{\itemsep}{2pt}
+        \item \textit{Options $\to$ Configure TeXstudio $\to$ Build}:
+        \item \textbf{Default Compiler}: chọn \texttt{LuaLaTeX} (thêm cờ \texttt{-shell-escape} và cài \textbf{Python} nếu dùng \texttt{minted}).
+        \item \textbf{Default Bibliography}: chọn \texttt{Biber}.
+        \item Nhấn \textbf{F5} để biên dịch toàn bộ.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% ------------------------------------------------------------- 5. References Frames (Manual Split with Identical Title)
+\begin{hustreferencesframe}[from=1, to=2]
+\end{hustreferencesframe}
+
+\begin{hustreferencesframe}[from=3, to=4]
+\end{hustreferencesframe}
+
+%% ------------------------------------------------------------- Ending Dark Slide
+\begin{hustdarkframe}
+  \centering
+  \vspace*{0.2\paperheight}
+  {\Huge\bfseries\color{white} CẢM ƠN QUÝ THẦY CÔ\\VÀ CÁC BẠN ĐÃ LẮNG NGHE!\par}
+  \vspace{1.5em}
+  {\large\color{white!85} Q \& A\par}
+\end{hustdarkframe}
+
+\end{document}

@@ -1,0 +1,504 @@
+\documentclass[aspectratio=43,10pt]{beamer}
+
+%% Use the official HUST theme
+%% Options:
+%%   color       = blue | red
+%%   font        = lato | arial | times | cm
+%%   titlefont   = same | avantgarde
+%%   footerlogo  = full | mark | wordmark | hust | none
+%%   bar         = thin | thick
+%%   titlepage   = cover | solid | light | dark | welcome
+%%   coverbg     = solid | light
+%%   sectionpage = none | panel
+%%   numbering   = none | plain | fraction
+%%   progressbar = on | off
+%%   lang        = vi | en
+%%   footer      = <custom footer text>
+%%   footerleft  = <custom left text>
+%%   logolayout  = 1 | 2 | 3 | 4a | 4b
+\usetheme[
+  color=red,
+  font=cm,
+  titlefont=avantgarde,
+  footerlogo=hust,
+  bar=thin,
+  titlepage=light,
+  sectionpage=panel,
+  numbering=fraction,
+  progressbar=on,
+  lang=en,
+  dateaddress=on,
+  address={Hanoi},
+  logolayout=4b,
+  unit={SCHOOL OF INFORMATION AND\newline COMMUNICATION TECHNOLOGY},
+  headerright=pagenumber,
+  framebg=on,
+  footermeta=on
+]{HUST}
+
+%% ------------------------------------------------------------- Modular Academic & UX Setup
+%% Enable minted (first pass caches _minted/; subsequent passes auto-use [frozencache] -> ~4s faster)
+\def\hustmintedmode{auto}
+\input{hust-setup}
+
+\usepackage[backend=biber,style=numeric,sorting=none,maxcitenames=2,mincitenames=1]{biblatex}
+\addbibresource{refs.bib}
+
+\title[HUST Brand-Compliant Beamer Presentation Theme]{{\normalsize Undergraduate Research Thesis}\\[5pt] {\bfseries HUST Brand-Compliant Beamer Presentation Theme}}
+\subtitle{Modern LaTeX presentation system with flexible aspect ratios and font families}
+\author[Nguyễn Văn A]{Nguyễn Văn A - 20231234 \\ Advisor: Assoc. Prof. Lê Văn Thu C}
+\institute{School of Information and Communication Technology,\\Hanoi University of Science and Technology}
+\date{\hustdate{8}{7}{2025}}
+
+\begin{document}
+
+%% ------------------------------------------------------------- 0a. Welcome Screen 1: Normal bg-dark
+\begin{hustwelcomeframe}
+\end{hustwelcomeframe}
+
+%% ------------------------------------------------------------- 0b. Welcome Screen 2: Modified bg-background showcase
+\begin{hustwelcomeframe}[bg=background, footer={DEMO SHOWCASE}]
+\end{hustwelcomeframe}
+
+%% ------------------------------------------------------------- 1. Title Slide (Image 1)
+\hustsetup{slogantext={}}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+%% ------------------------------------------------------------- 2. Outline (No Progress Bar on TOC)
+\begin{frame}[noprogressbar]{\husttoctitle}{\husttocsubtitle}
+  \tableofcontents[split=3,hideallsubsections]
+\end{frame}
+
+%% ------------------------------------------------------------- Section 1
+\section[Brand]{Introduction \& Brand Identity}
+\subsection{Brand Identity System}
+\begin{frame}[t]{Dynamic Logo Lockups per Brand Guidebook}{Standard Fig. 7 (Bilingual), Fig. 8b (English), and Fig. 10 (English Member Units)}
+  \scriptsize
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{1. Official Bilingual Lockup (Fig. 7):}
+      \vskip0.3em
+      \hustlogo[height=0.85cm, lang=bilingual]
+      \vskip0.7em
+      \textbf{2. Two-Line Bilingual Variant (Fig. 7b):}
+      \vskip0.3em
+      \hustlogo[height=0.85cm, lang=bilingual, layout=2]
+      \vskip0.7em
+      \textbf{3. English-Only Official Lockup (Fig. 8b):}
+      \vskip0.3em
+      \hustlogo[height=0.85cm]
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{4. Single-Line English Member Unit (Fig. 10):}
+      \vskip0.3em
+      \hustlogo[height=0.85cm, unit={GRADUATE SCHOOL}]
+      \vskip0.7em
+      \textbf{5. Two-Line English Member Unit (Fig. 10):}
+      \vskip0.3em
+      \hustlogo[height=0.85cm, layout=4b, unit={INSTITUTE FOR CONTROL ENGINEERING\newline AND AUTOMATION}]
+      \vskip0.7em
+      \textbf{6. Faculty of Math \& Informatics (FaMI, Fig. 3):}
+      \vskip0.3em
+      \hustlogo[image=fami-shield.png, height=0.85cm, vn={KHOA TOÁN - TIN}, en={Faculty of Mathematics and Informatics}, color=famiblue, equalwidth=false]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{HUST Official Color Palette}
+\begin{frame}{Official Brand Color Palette}{Standardized colors and swapped identity roles on the red theme}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Core Identity Colors}:
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textcolor{HUSTRed}{$\blacksquare$ \texttt{HUSTRed} / \texttt{HUSTCrimson}} (\texttt{\#CE1628})\\
+          \scriptsize Primary crimson flag red of HUST.
+        \item \textcolor{HUSTYellow}{$\blacksquare$ \texttt{HUSTYellow}} (\texttt{\#F3C108})\\
+          \scriptsize Star yellow bringing brightness and energy.
+        \item \textcolor{HUSTOrange}{$\blacksquare$ \texttt{HUSTOrange}} (\texttt{\#F57F20})\\
+          \scriptsize Dynamic orange inspiring innovation.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{Secondary \& Neutral Colors}:
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textcolor{HUSTNavy}{$\blacksquare$ \texttt{HUSTNavy} / \texttt{HUSTBlue}} (\texttt{\#003366})\\
+          \scriptsize Prestige deep navy for academic rigor.
+        \item \textcolor{HUSTGray}{$\blacksquare$ \texttt{HUSTGray}} (\texttt{\#A6A6A6})\\
+          \scriptsize Technical silver-gray for visual balance.
+        \item \textcolor{HUSTBlack}{$\blacksquare$ \texttt{HUSTBlack}} (\texttt{\#231F20})\\
+          \scriptsize Charcoal black for crisp, high-contrast body text.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% ------------------------------------------------------------- Section 2
+\section[Blocks]{Content Blocks \& Algorithms}
+\subsection{Display Block Types}
+\begin{frame}{Beamer Display Blocks}{Automatic color synchronization with the active HUST theme}
+  \begin{block}{Standard Block (\texttt{hustmain})}
+    Key definitions and structured highlights framed with the primary HUST red accent.
+  \end{block}
+
+  \begin{alertblock}{Alert Block (\texttt{hustalert})}
+    Critical warnings or key conclusions rendered with HUST secondary navy blue.
+  \end{alertblock}
+
+  \begin{exampleblock}{Example Block (\texttt{hustorange})}
+    Worked examples, source snippets, or empirical results styled with HUST orange.
+  \end{exampleblock}
+\end{frame}
+
+\subsection{Definition Environments \& Footnote Notes}
+\begin{frame}{Definition Environments and Footnote Annotations}{Unified brand styling with interactive hyperlinked annotations}
+  \begin{definition}[Binary Operation]
+    Let $X \neq \varnothing$. A \note{binary operation}{A map $X^2 \to X$ assigning each ordered pair $(x,y)$ to a unique element $x * y \in X$.} on $X$, denoted by $*$, combines any two elements $(x, y) \in X^2$ into an element $x * y \in X$. Equivalently, $*$ is a mapping:
+    \[
+      (*) : X^2 \longrightarrow X, \quad (x, y) \longmapsto x * y
+    \]
+  \end{definition}
+
+  \begin{exampleblock}{Key Observation}
+    \warning Standard Beamer blocks and theorem environments (\texttt{block}, \texttt{definition}, \texttt{theorem}, \texttt{exampleblock}) automatically inherit the HUST palette, bilingual localization (\texttt{lang=en}), and smart cross-references via \texttt{cleveref}.
+  \end{exampleblock}
+\end{frame}
+
+\subsection{Standard Beamer Mathematical Theorems}
+\begin{frame}{Standard Beamer Theorem Environments}{Numbered theorems, lemmas, examples, and formal proofs}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{theorem}[Pareto Convergence]
+        Assume $C$ is closed and convex, and let $\{x_k\}$ be generated by Algorithm MPG-E. Then $\{x_k\}$ converges weakly to a Pareto optimal point.
+      \end{theorem}
+      \vskip 2pt
+      \begin{exampleblock}{Convexity Property}
+        If every objective $f_i$ ($i = 1,\dots,m$) is convex, any local minimizer is also a global minimizer.
+      \end{exampleblock}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{lemma}[Projection Inequality]
+        \raggedright For every $z \in \mathcal{X}$, $\innerp{x - \mathrm{Proj}_{\mathcal{X}}(x)}{\mathrm{Proj}_{\mathcal{X}}(x) - z} \ge 0$.
+      \end{lemma}
+      \vskip 2pt
+      \begin{proof}
+        Follows directly from the firm non-expansiveness of the metric projection onto a closed convex set in a Hilbert space.
+      \end{proof}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Custom Lists (enumitem \& tasks)}
+\begin{frame}[t]{Custom Lists with enumitem and tasks}{HUST square numbered badges and multi-column horizontal lists}
+  \small
+  \begin{definition}[Pareto Optimality]
+    \begin{hustsqlist}
+      \item $x^* \in C$ is \emph{Pareto optimal} if $\nexists x \in C$ such that $g_i(x) \le g_i(x^*)$ for all $i$ and $g_j(x) < g_j(x^*)$ for at least one index $j$. \label{def:pareto}
+      \item $\bar{x} \in C$ is \emph{weakly Pareto optimal} if $\nexists x \in C$ such that $g_i(x) < g_i(\bar{x})$ for all $i$.
+      \item The set of all Pareto optimal decisions is the \emph{Pareto set}, and its image is the \emph{Pareto front}.
+    \end{hustsqlist}
+  \end{definition}
+  \vskip 2pt
+  \textbf{Problem classification using \texttt{tasks}} (with custom alphabetical square badges):
+  \begin{tasks}[label=\hustitemsq{\alph*}, label-width=18pt, item-indent=22pt, label-format={\bfseries\color{white}}](2)
+    \task Convex multi-objective optimization
+    \task Non-convex gradient methods
+    \task Karush-Kuhn-Tucker optimality conditions
+    \task Proximal point projection algorithms
+  \end{tasks}
+\end{frame}
+
+\subsection{Advanced Math \& TikZ Diagrams}
+\begin{frame}{Complex Analysis, Contour Integrals \& TikZ Diagrams}{Differential operators, norms, and clickable cross-references}
+  \small
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      For an analytic function $f(z)$ inside a simply connected domain bounded by a closed contour $C$:
+      \begin{equation}
+        \ointctrclockwise_{C} \frac{f(z)}{z - z_0}\,\mathrm{d}z = 2\pi i f(z_0) \label{eq:cauchy}
+      \end{equation}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Bold vectors $\bm{w} \in \mathbb{C}^n$, derivatives $\odv{f}{z}$, partial derivatives $\pdv{u}{x} = \pdv{v}{y}$.
+        \item Norms $\norm{z}$, inner products $\innerp{u}{v}$, surface integrals $\oiint_{\mathcal{S}} \bm{F}\cdot\mathrm{d}\bm{S}$.
+        \item Smart cross-references: \Cref{eq:cauchy} (or \eqref{eq:cauchy}), \cref{def:pareto}, and \cref{fig:cauchy}.
+        \item Styled external link: \href{https://hust.edu.vn}{\underline{HUST Official Website}}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85, baseline=0]
+        \draw[->, >=Stealth, HUSTGray] (-1.7,0) -- (1.7,0) node[right, font=\tiny] {$\mathrm{Re}$};
+        \draw[->, >=Stealth, HUSTGray] (0,-1.3) -- (0,1.3) node[above, font=\tiny] {$\mathrm{Im}$};
+        \draw[thick, hustmain, postaction={decorate, decoration={markings, mark=at position 0.35 with {\arrow{Stealth}}}}]
+          (0,0) circle (0.95cm);
+        \fill[hustalert] (0.2, 0.3) circle (1.5pt) node[above right, font=\scriptsize] {$z_0$};
+        \node[hustmain, font=\scriptsize] at (-0.75, 0.75) {$C$};
+      \end{tikzpicture}
+      \vskip 2pt
+      \hustcaption[Figure][1]{Analytic domain $C$}\label{fig:cauchy}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Structured Data Tables}
+\begin{frame}[t]{Structured Data Tables with booktabs and tabularx}{Automatic column stretching, multi-row cells, and subtle row tinting}
+  \scriptsize
+  Experimental benchmark comparison following Alvarez\cite{alvarez2024} and Bello-Cruz\cite{bellocruz2025}:
+  \vskip 0.3em
+  \centering
+  \begin{tabularx}{\textwidth}{l c c X r}
+    \toprule
+    \textbf{Method} & \textbf{Iterations} & \textbf{Time (s)} & \textbf{Algorithmic Notes} & \textbf{Accuracy} \\
+    \midrule
+    \multirow{2}{*}{Baseline} & 150 & 12.4 & Classical gradient descent & 87.5\% \\
+                              & 120 & 10.1 & Added Armijo line-search condition & 89.2\% \\
+    \midrule
+    \multirow{2}{*}{Inertial} & 85  & 6.8  & Nesterov accelerated gradient & 93.4\% \\
+                              & 60  & 4.5  & Heavy-ball method in Hilbert space\cite{alvarez2024} & \textbf{95.1\%} \\
+    \midrule
+    \rowcolor{hustmain!10}
+    \textbf{MPG-E (Proposed)} & \textbf{38} & \textbf{2.9} & Multi-objective projected gradient\cite{bellocruz2025} & \textbf{96.8\%} \\
+    \bottomrule
+  \end{tabularx}
+  \vskip 2pt
+  \hustcaption[Table][2.5]{Experimental algorithm performance comparison}\label{tab:exp}
+\end{frame}
+
+\subsection{Algorithms \& Syntax-Highlighted Code}
+\begin{frame}[fragile]{Presenting Multi-Objective Optimization Algorithms with algorithm2e, listings, and minted in Technical Slides}{Pseudocode blocks alongside Python and syntax-highlighted C++ implementations}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{minipage}{\linewidth}
+      \begin{algorithm}[H]
+        \scriptsize
+        \caption{MPG-E Algorithm}\label{algo:mpg}
+        \KwIn{$x_0 \in \mathcal{X}$, $\beta \in (0,1)$, $\gamma > 0$}
+        \KwOut{Weak Pareto solution $x^*$}
+        \BlankLine
+        \For{$k = 0, 1, 2, \dots$}{
+          $d_k = \argmin_{d}\!\big\{\max_i \innerp{\nabla f_i(x_k)}{d} + \tfrac{1}{2}\norm{d}^2\big\}$\;
+          \If{$\norm{d_k} < \epsilon$}{
+            \Return $x_k$\;
+          }
+          $x_{k+1} = \mathrm{Proj}_{\mathcal{X}}(x_k + \alpha_k d_k)$\;
+        }
+      \end{algorithm}
+      \end{minipage}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+\begin{lstlisting}[style=hustcode, language=Python]
+import numpy as np
+def mpg_step(x, grad, alpha=0.01):
+    d_k = -np.mean(grad(x), axis=0)
+    return x + alpha * d_k
+\end{lstlisting}
+\vskip -4pt
+\hustcaption[Listing][1]{Python update step (\texttt{listings})}\label{lst:python}
+\vskip 2pt
+\begin{minted}[fontsize=\fontsize{6.5pt}{8pt}\selectfont]{cpp}
+double clip(double x, double r) {
+    // Clamp x to [-r, r]
+    return std::clamp(x, -r, r);
+}
+\end{minted}
+\vskip -4pt
+\hustcaption[Listing][2]{C++ helper (\texttt{minted}, frozen cache)}\label{lst:cpp}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% ------------------------------------------------------------- Section 3: Biber / BibLaTeX Citations
+\section[Citations]{Citations \& Bibliography}
+\subsection{wrapfig Text Wrapping}
+\begin{frame}{Citations with wrapfig Layout}{Precision text wrapping around brand emblems across 6 lines}
+  \begin{wrapfigure}[6]{r}{0.18\textwidth}
+    \vspace{-1.2em}
+    \centering
+    \includegraphics[width=0.15\textwidth]{assets/hust-shield.png}
+  \end{wrapfigure}
+  Research on multi-objective projected gradient methods was introduced by Bello-Cruz et al.\cite{bellocruz2025} to locate efficient points in Hilbert spaces. This Beamer theme is developed at \note{HUST}{Hanoi University of Science and Technology, founded in 1956}\cite{hust2026} with consistent brand typography.
+
+  The compass-and-star shield on the right is wrapped cleanly across 6 lines via \texttt{wrapfig}, maintaining balanced visual rhythm on standard 4:3 slides.
+\end{frame}
+
+\subsection{Multi-Objective Formulation}
+\begin{frame}{Multi-Objective Optimization Study}{End-to-end cross-referencing and automated footnote citations}
+  \vspace{-12pt}
+  Consider the constrained multi-objective problem over $C \subset \mathbb{R}^n$:
+  \begin{equation}
+    \min_{x \in C} \; F(x) = \big(f_1(x), f_2(x), \dots, f_m(x)\big) \label{eq:mop}
+  \end{equation}
+  Bello-Cruz et al.\cite{bellocruz2025} solve \Cref{eq:mop} under the \cref{def:pareto} optimality criterion:
+  \begin{itemize}[nosep]
+    \item \textbf{Model \& geometry}: Problem \Cref{eq:mop} connects to the analytic contour in \cref{fig:cauchy} via Cauchy's formula \eqref{eq:cauchy}.
+    \item \textbf{Algorithm \& code}: The inertial scheme\cite{alvarez2024} is formalized in \cref{algo:mpg} and implemented in \cref{lst:python} and \cref{lst:cpp}.
+    \item \textbf{Empirical evaluation}: Benchmarks in \cref{tab:exp} confirm Pareto convergence\cite{hust2026} matching \cref{def:pareto}.
+    \item \textbf{Smart footer}: Citation strip clears the footer logo (\texttt{footerlogo=hust}) and truncates long entries cleanly with \texttt{...}.
+  \end{itemize}
+\end{frame}
+
+\subsection{Inertial Methods in Hilbert Space}
+\begin{frame}{Dense Citations on a Single Slide}{Strict 4-line footer cap: auto-splits into 2 columns with \texttt{...} for $>4$ items}
+  \vspace{-15pt}
+  Representative optimization schemes rendered with default \texttt{tasks} bullets:
+  \begin{tasks}[column-sep=0em](2)
+    \task Proximal gradient methods\cite{bellocruz2025}
+    \task Inertial Hilbert schemes\cite{alvarez2024}
+    \task HUST brand guidelines\cite{hust2026}
+    \task Accelerated dual methods\cite{nesterov2018}
+  \end{tasks}
+  \vskip 0.5em
+  \begin{itemize}
+    \item By default, \texttt{tasks} inherits the distinctive HUST square bullet from Beamer's \texttt{itemize}.
+    \begin{itemize}[nosep]
+      \item Footer overlay locks to \textbf{4 lines} max: truncates long paper titles and activates a \note{2-column layout}{Triggered automatically when combined citations and notes exceed 4 entries} (up to 8 entries).
+      \item Nested 3-level hierarchy using \texttt{enumerate} for \note{Roman numbering}{Third-level counter auto-increments i, ii, iii cleanly}:
+      \begin{enumerate}[label = \roman*)]
+        \item First verification item (\texttt{i})
+        \item Second item automatically incremented (\texttt{ii})
+      \end{enumerate}
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+%% ------------------------------------------------------------- Section 4 (Inline \hustsection showcase)
+\hustsection[panel=false, alias=Options]{Customization \& Flexibility}
+
+\subsection{Theme Options Reference}
+\begin{frame}{Theme Configuration Options}{Customizable cleanly via \texttt{\textbackslash usetheme} or \texttt{\textbackslash hustsetup}}
+  \scriptsize
+  \centering
+  \begin{tabularx}{\textwidth}{>{\ttfamily\bfseries\color{hustmain}}r >{\small\raggedright\arraybackslash}X}
+    color       & \texttt{red} (active in this deck) or \texttt{blue}. \\
+    font        & \texttt{cm} (default for math), \texttt{lato}, \texttt{times}, or \texttt{arial}. \\
+    titlefont   & \texttt{avantgarde} (guidebook brand standard) or \texttt{same}. \\
+    titlepage   & \texttt{light} (softened halftone for 4:3, active), \texttt{cover}, \texttt{solid}, \texttt{dark}, \texttt{welcome}. \\
+    bar         & \texttt{thin} (slender rule) or \texttt{thick} (contains subtitle). \\
+    progressbar & \texttt{on} (top section/subsection bar) or \texttt{off}. \\
+    sectionpage & \texttt{panel} (split section divider) or \texttt{none}. \\
+    footermeta  & \texttt{on} (author, title, short date strip) or \texttt{off}. \\
+    headerright & \texttt{pagenumber} (active in header band), \texttt{logo}, or \texttt{off}. \\
+    framebg     & \texttt{on} (diagonal diamond texture from guidebook p.~1, active) or \texttt{off}. \\
+    lang        & \texttt{en} (English dates, TOC, refs, theorems, \texttt{cleveref}; active) or \texttt{vi} (default). \\
+    fast        & \texttt{on} (skips heavy bitmap overlays for fast drafts) or \texttt{off}. \\
+    footerlogo  & \texttt{full}, \texttt{mark}, \texttt{wordmark}, \texttt{hust}, or \texttt{none}. \\
+    numbering   & \texttt{fraction} ($n/N$), \texttt{plain} ($n$), or \texttt{none}. \\
+    logolayout  & \texttt{1} (1-line), \texttt{2} (2-line), \texttt{3} (1-line unit), \texttt{4a}, \texttt{4b}. \\
+    dateaddress & \texttt{on} (prepends city to date) or \texttt{off}. \\
+    address     & Custom city before date (e.g.\ \texttt{\{Hanoi\}}). \\
+  \end{tabularx}
+\end{frame}
+
+\subsection{Specialized Frame Environments}
+\begin{frame}{Frame Environments and Macros}{Purpose-built HUST slide templates and helper commands}
+  \scriptsize
+  \centering
+  \begin{tabularx}{\textwidth}{>{\ttfamily\bfseries\color{hustmain}}r >{\small\raggedright\arraybackslash}X}
+    frame               & Standard frame: \texttt{[t|c|b]}, \texttt{[plain]}, \texttt{[fragile]}, \texttt{[noframenumbering]}, \texttt{[noprogressbar]}. \\
+    hustwelcomeframe    & Opening welcome screen: \texttt{[bg=dark|background|cover]}, \texttt{[footer=...]}. \\
+    hustdarkframe       & Deep solid brand-colored closing / Q\&A slide. \\
+    hustbackgroundframe & Full-bleed HUST wave graphic background frame. \\
+    hustreferencesframe & Paginated bibliography slide: \texttt{[from=N, to=M]}. \\
+    hustsection         & Inline or prefix panel/alias control: \texttt{\textbackslash hustsection[panel=false, alias=Short]\{Title\}}. \\
+    \textbackslash note & Hyperlinked lettered footnote annotation ($a, b, \dots$) paired with \texttt{\textbackslash cite}. \\
+  \end{tabularx}
+\end{frame}
+
+\subsection{Color Tips \& Supported Aspect Ratios}
+\begin{frame}{Recommended Colors and Aspect Ratios}{Block tint recipes, font recommendations, and all Beamer aspect ratios}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Suggested Block Tints}:
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item \colorbox{hustmain!8}{\texttt{hustmain!8}}: Subtle standard block tint.
+        \item \colorbox{hustalert!10}{\texttt{hustalert!10}}: Soft alert block tint.
+        \item \colorbox{hustexample!12}{\texttt{hustexample!12}}: Warm example block tint.
+      \end{itemize}
+      \vskip 0.2em
+      \textbf{Font Recommendations}:
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item \texttt{cm}: Classic Computer Modern for math (active).
+        \item \texttt{lato}: Modern corporate/CS lectures.
+        \item \texttt{times}: Formal thesis defenses.
+        \item \texttt{arial}: High-legibility large halls.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{All Supported Aspect Ratios}:
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item \texttt{43}: 4:3 classic projectors (active).
+        \item \texttt{169}: 16:9 widescreen displays \& LED walls.
+        \item \texttt{1610}: 16:10 modern laptops.
+        \item \texttt{149}: 14:9 balanced intermediate ratio.
+        \item \texttt{54}: 5:4 technical workstations.
+        \item \texttt{32}: 3:2 tablet presentations.
+        \item \texttt{141}: 1.41:1 ISO A-series handout scale.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Installation \& Build Workflow}
+\begin{frame}{Toolchain Setup and Build Workflow}{Recommended setup for TeXstudio, MiKTeX, latexmk, and Overleaf}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \textbf{1. Recommended Editors \& Distributions}:
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item \textbf{TeXstudio} (recommended offline editor).
+        \item \textbf{MiKTeX / TeX Live} (full LaTeX distributions).
+        \item \textbf{Overleaf}: Change compiler to LuaLaTeX in Menu.
+      \end{itemize}
+      \vskip 0.3em
+      \textbf{2. Required Unicode Compiler}:
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item \textbf{LuaLaTeX} (recommended for speed \& XObject caching) or \textbf{XeLaTeX}.
+        \item Do not use \texttt{pdfLaTeX} (no OpenType/TTF fonts).
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \textbf{3. Bibliography \& Opt-in Code}:
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Uses \textbf{Biber} + \texttt{biblatex} or \texttt{latexmk}:
+          \[
+            \text{Lua\LaTeX} \longrightarrow \text{Biber} \longrightarrow \text{Lua\LaTeX}
+          \]
+        \item \texttt{minted} is opt-in (\texttt{off} by default), so regular decks build cleanly without Python or \texttt{-shell-escape}.
+      \end{itemize}
+      \vskip 0.3em
+      \textbf{4. TeXstudio Build Menu}:
+      \begin{itemize}\scriptsize\setlength{\itemsep}{2pt}
+        \item \textit{Options $\to$ Configure TeXstudio $\to$ Build}:
+        \item \textbf{Default Compiler}: \texttt{LuaLaTeX} (add \texttt{-shell-escape} only on first \texttt{minted} cache build).
+        \item \textbf{Default Bibliography}: \texttt{Biber}, then press \textbf{F5}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% ------------------------------------------------------------- 5. References Frames (Manual Split with Identical Title)
+\begin{hustreferencesframe}[from=1, to=2]
+\end{hustreferencesframe}
+
+\begin{hustreferencesframe}[from=3, to=4]
+\end{hustreferencesframe}
+
+%% ------------------------------------------------------------- Ending Dark Slide
+\begin{hustdarkframe}
+  \centering
+  \vspace*{0.2\paperheight}
+  {\Huge\bfseries\color{white} THANK YOU FOR YOUR\\ATTENTION!\par}
+  \vspace{1.5em}
+  {\large\color{white!85} Q \& A\par}
+\end{hustdarkframe}
+
+\end{document}

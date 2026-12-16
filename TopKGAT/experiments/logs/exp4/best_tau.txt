@@ -1,0 +1,6 @@
+Ali-Display best tau = 3
+Epinions best tau = 3
+Food best tau = 0.1
+Ali-Display best tau = 10
+Epinions best tau = 10
+Food best tau = 0.1
