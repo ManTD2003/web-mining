@@ -1,0 +1,48 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+Chương này giới thiệu bài toán gợi ý Top-K và khoảng cách giữa cách thiết kế mô hình với cách đánh giá mô hình. Trên cơ sở đó, chương xác định mục tiêu, phạm vi, định hướng giải pháp và bố cục của báo cáo.
+
+\section{Đặt vấn đề}
+\label{section:1.1}
+Các nền tảng trực tuyến như sàn thương mại điện tử, mạng xã hội theo địa điểm hay trang chia sẻ công thức nấu ăn thường có từ hàng chục nghìn đến hàng triệu sản phẩm. Người dùng không thể tự duyệt hết danh mục này, nên hệ thống phải chọn trước một số ít sản phẩm phù hợp với từng người. Nguồn dữ liệu chính cho việc lựa chọn là lịch sử tương tác, gồm các lượt nhấp, mua, đánh giá hoặc ghé thăm. Khai thác loại dữ liệu này là một nội dung của khai phá sử dụng Web, còn việc biểu diễn nó dưới dạng đồ thị liên kết giữa người dùng và sản phẩm gắn với khai phá cấu trúc Web~\cite{liu2011web}.
+
+Trong thực tế, màn hình và sự chú ý của người dùng đều có giới hạn. Hệ thống chỉ hiển thị $K$ sản phẩm có điểm dự đoán cao nhất, và những sản phẩm nằm ngoài danh sách này gần như không được nhìn thấy. Bài toán vì vậy được phát biểu dưới dạng \textit{gợi ý Top-K}, với chất lượng đo bằng Precision@K, Recall@K hoặc NDCG@K~\cite{cremonesi2010topn}. Đặc điểm chung của các độ đo này là chỉ tính những gì xảy ra trong $K$ vị trí đầu.
+
+Mạng nơ-ron đồ thị hiện là một trong các hướng tiếp cận chính cho bài toán, do lịch sử tương tác vốn có cấu trúc đồ thị hai phía~\cite{wu2022gnnsurvey}. Tuy nhiên, phép tổng hợp thông tin trong các mạng này được kế thừa từ những bài toán học trên đồ thị nói chung, với nguyên tắc làm cho các nút kề nhau có biểu diễn giống nhau. Nguyên tắc đó không gắn với việc phân biệt sản phẩm nào đáng nằm trong $K$ vị trí đầu. Mục tiêu Top-K khi ấy chỉ tác động đến mô hình một cách gián tiếp, qua hàm mất mát, hoặc chỉ xuất hiện ở bước đánh giá.
+
+Nếu kiến trúc mô hình được gắn trực tiếp với độ đo Top-K, người dùng có thể nhận được danh sách gợi ý chính xác hơn mà không cần thêm dữ liệu. Về mặt phương pháp, cách làm này còn cho phép giải thích từng thành phần của mạng theo vai trò của nó đối với độ đo. Ý tưởng tương tự có thể áp dụng cho những bài toán khác cũng chỉ quan tâm đến phần đầu danh sách, chẳng hạn tìm kiếm thông tin và quảng cáo trực tuyến.
+
+\section{Mục tiêu và phạm vi đề tài}
+\label{section:1.2}
+Các nghiên cứu hiện nay có thể chia thành ba nhóm theo mức độ gắn kết với mục tiêu xếp hạng. Nhóm thứ nhất dùng trọng số tổng hợp cố định theo cấu trúc đồ thị, tiêu biểu là LightGCN~\cite{he2020lightgcn}; các mô hình này gọn và hiệu quả nhưng coi mọi láng giềng quan trọng như nhau, chỉ khác theo bậc. Nhóm thứ hai học trọng số bằng cơ chế chú ý, như GAT~\cite{velickovic2018gat} và NGAT4Rec~\cite{song2020ngat4rec}; trọng số linh hoạt hơn nhưng hàm chú ý được thiết kế cho bài toán đồ thị tổng quát. Nhóm thứ ba suy ra kiến trúc từ hàm mục tiêu xếp hạng, mở đầu là Rankformer~\cite{chen2025rankformer}; mục tiêu được dùng là so sánh từng cặp trên toàn bộ danh sách, nên chưa tập trung vào phần Top-K.
+
+Hạn chế chung là chưa có kiến trúc nào trong ba nhóm được suy ra trực tiếp từ một độ đo Top-K. TopKGAT~\cite{chen2026topkgat}, công bố tại hội nghị WWW 2026, đề xuất lời giải cho hạn chế này và được chọn làm đối tượng nghiên cứu của báo cáo. Bài báo công bố kết quả tốt nhất trên cả bốn bộ dữ liệu, nhưng để lại ba câu hỏi: kết quả có ổn định khi đổi hạt giống ngẫu nhiên hay không, hàm kích hoạt đặc trưng của mô hình đóng góp bao nhiêu, và hàm mất mát dùng khi huấn luyện đã phù hợp với mục tiêu Top-K hay chưa.
+
+Từ đó, báo cáo đặt ra ba mục tiêu: (i) trình bày lại đầy đủ cơ sở toán học của TopKGAT và đối chiếu với mã nguồn do tác giả công bố; (ii) chạy lại mô hình để kiểm tra khả năng tái lập kết quả; và (iii) thiết kế các thử nghiệm bổ sung nhằm trả lời ba câu hỏi nêu trên.
+
+Phạm vi của báo cáo giới hạn ở bài toán lọc cộng tác từ phản hồi ngầm, tức chỉ dùng cặp người dùng và sản phẩm đã tương tác, không dùng nội dung sản phẩm hay thứ tự thời gian. Thực nghiệm sử dụng đúng bốn bộ dữ liệu và cách chia do tác giả cung cấp. Các phương pháp cơ sở không được chạy lại; số liệu của chúng được trích từ bài báo gốc.
+
+\section{Định hướng giải pháp}
+\label{section:1.3}
+Báo cáo đi theo hướng thiết kế kiến trúc từ hàm mục tiêu: thay vì chọn trước một dạng mạng rồi tối ưu bằng hàm mất mát, kiến trúc được suy ra từ chính quá trình tối ưu độ đo cần quan tâm. Hướng này được chọn vì mỗi thành phần của mạng đều gắn với một bước suy diễn cụ thể, nhờ đó có thể tách riêng để kiểm chứng.
+
+Theo hướng trên, TopKGAT làm trơn Precision@K để độ đo này lấy đạo hàm được, sau đó coi mỗi bước tăng gradient là một tầng mạng. Kết quả là một mạng chú ý đồ thị có hàm kích hoạt dạng chuông và ngưỡng riêng cho từng người dùng. Phần tự thực hiện của báo cáo mở rộng mã nguồn gốc bằng các tuỳ chọn điều khiển hình dạng hàm kích hoạt và loại hàm mất mát, rồi chạy tổng cộng 84 lượt huấn luyện trên bốn bộ dữ liệu.
+
+Đóng góp chính của báo cáo gồm bốn điểm: (i) bản suy diễn chi tiết từ Precision@K đến công thức tầng mạng, kèm danh sách những chỗ mã nguồn khác với suy diễn; (ii) đánh giá độ ổn định với 5 hạt giống ngẫu nhiên, cho thấy kết luận của bài báo đứng vững trên ba bộ dữ liệu nhưng không ổn định trên Food; (iii) thử nghiệm thay hàm kích hoạt bằng hằng số, cho thấy hiệu năng gần như không đổi; và (iv) kiểm tra dữ liệu công bố, phát hiện các cặp tương tác trùng lặp giữa tập huấn luyện và tập kiểm tra của Ali-Display.
+
+\section{Bố cục báo cáo}
+\label{section:1.4}
+Phần còn lại của báo cáo được tổ chức như sau.
+
+Chương~\ref{chapter:Related_works} trình bày cơ sở lý thuyết và các công trình liên quan, bao gồm bài toán gợi ý Top-K, các độ đo đánh giá, mạng nơ-ron đồ thị, cơ chế chú ý và các hàm mất mát thường dùng. Chương này cũng so sánh các nhóm phương pháp để làm rõ vị trí của TopKGAT.
+
+Chương~\ref{chapter:Methodology} trình bày phương pháp TopKGAT, từ bước làm trơn Precision@K, suy ra công thức tầng mạng, đến vai trò của hàm kích hoạt và ngưỡng học được. Phần cuối chương phân tích những điểm khác nhau giữa suy diễn lý thuyết và mã nguồn.
+
+Chương~\ref{chapter:Experiment} mô tả thiết lập thực nghiệm, tổng hợp kết quả của bài báo theo bốn câu hỏi nghiên cứu và báo cáo kết quả chạy lại với cấu hình gốc.
+
+Chương~\ref{chapter:SolutionAndContribution} trình bày phần tự thực hiện của báo cáo, gồm ba nhóm thử nghiệm bổ sung về hạt giống ngẫu nhiên, hàm kích hoạt và hàm mất mát, cùng với việc kiểm tra dữ liệu công bố.
+
+Chương~\ref{chapter:conclusion} tổng kết các kết quả đạt được, nêu hạn chế và đề xuất hướng phát triển. Hai phụ lục cung cấp kết quả của từng lần chạy và hướng dẫn tái lập thực nghiệm.
+
+\end{document}

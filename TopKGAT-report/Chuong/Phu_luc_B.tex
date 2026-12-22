@@ -1,0 +1,41 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+Phụ lục này cung cấp thông tin để chạy lại các thử nghiệm. Mã nguồn gốc của TopKGAT được công bố tại \url{https://github.com/StupidThree/TopKGAT}. Phần mở rộng của báo cáo giữ nguyên hành vi mặc định và chỉ thêm các tuỳ chọn trong Bảng~\ref{tab:flags}.
+
+\begin{table}[H]
+\centering
+\caption{Các tuỳ chọn được bổ sung vào mã nguồn gốc}
+\label{tab:flags}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llp{7.6cm}@{}}
+\toprule
+\textbf{Tuỳ chọn} & \textbf{Mặc định} & \textbf{Ý nghĩa} \\
+\midrule
+\texttt{-{}-omega\_temp} & 1 & Nhiệt độ $T$ trong $\omega(x/T)$; giá trị \texttt{inf} cho hằng số 1 \\
+\texttt{-{}-loss} & \texttt{bpr} & Hàm mất mát: \texttt{bpr} hoặc \texttt{ssm} (softmax lấy mẫu) \\
+\texttt{-{}-ssm\_tau} & 1 & Nhiệt độ $\tau_s$ của softmax lấy mẫu \\
+\texttt{-{}-ssm\_neg} & 64 & Số mẫu âm cho mỗi người dùng \\
+\texttt{-{}-grad\_checkpoint} & 0 & Tính lại giá trị trung gian khi lan truyền ngược để tiết kiệm bộ nhớ GPU \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Môi trường}
+Môi trường gồm Python 3.9, PyTorch 2.2.2 (CUDA 12.1), NumPy 1.26.4 và pandas 2.2.1. Với GPU 10 GB, Gowalla cần bật \texttt{-{}-grad\_checkpoint=1} và đặt \texttt{-{}-test\_batch\_size=200}; ba bộ dữ liệu còn lại chạy được với thiết lập mặc định.
+
+\section{Lệnh chạy}
+Lệnh sau dùng để huấn luyện mô hình gốc trên Food với một hạt giống cho trước:
+
+{\small
+\begin{verbatim}
+python -u code/main.py --data=Food --TopKformer_layers=4 \
+    --emb_learning_rate=1e-2 --emb_reg_lambda=0 --seed=1
+\end{verbatim}
+}
+
+Để thay hàm kích hoạt bằng hằng số, thêm tuỳ chọn \texttt{-{}-omega\_temp=inf}. Để thay hàm mất mát, thêm \texttt{-{}-loss=ssm} và \texttt{-{}-ssm\_tau=0.1}. Các bộ dữ liệu khác dùng số tầng, tốc độ học và hệ số điều chuẩn trong Bảng~\ref{tab:config}.
+
+Toàn bộ thử nghiệm được chạy bằng tập lệnh \path{experiments/run_experiments.next.sh}, và các bảng tổng hợp được sinh bằng \path{experiments/summarize.py}.
+
+\end{document}

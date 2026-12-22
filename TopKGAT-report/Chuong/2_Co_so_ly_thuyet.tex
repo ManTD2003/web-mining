@@ -1,0 +1,132 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+Chương~\ref{chapter:Introduction} đã nêu khoảng cách giữa kiến trúc mô hình và mục tiêu Top-K. Chương này trình bày các kiến thức cần thiết để phân tích khoảng cách đó: phát biểu bài toán ở mục~\ref{section:2.1}, độ đo đánh giá ở mục~\ref{section:2.2}, mạng đồ thị và cơ chế chú ý ở các mục~\ref{section:2.3} và~\ref{section:2.4}, hàm mất mát ở mục~\ref{section:2.5}, và cuối cùng là so sánh các hướng tiếp cận ở mục~\ref{section:2.6}.
+
+\section{Bài toán gợi ý Top-K}
+\label{section:2.1}
+Gọi $\U$ là tập $n$ người dùng và $\I$ là tập $m$ sản phẩm (item). Lịch sử tương tác là tập cặp $\D=\{(u,i)\mid u\in\U,\ i\in\I\}$, trong đó $(u,i)\in\D$ nghĩa là người dùng $u$ đã tương tác với item $i$. Đây là dạng \textit{phản hồi ngầm}: dữ liệu chỉ cho biết những gì đã xảy ra, còn cặp không xuất hiện có thể do người dùng không thích hoặc chưa từng thấy item.
+
+Ký hiệu $\Nu=\{i\mid(u,i)\in\D\}$ là tập item mà $u$ đã tương tác, $\Ni=\{u\mid(u,i)\in\D\}$ là tập người dùng đã tương tác với $i$, và $d_u=|\Nu|$, $d_i=|\Ni|$ là bậc của các nút tương ứng. Tập $\D$ tạo thành đồ thị hai phía $\mathcal{G}=(\U\cup\I,\D)$ như minh hoạ ở phần trên của Hình~\ref{fig:bipartite}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+    un/.style={circle, draw=cxanh, fill=cnen, thick, minimum size=0.75cm, inner sep=1pt},
+    it/.style={rectangle, rounded corners=2pt, draw=ccam, fill=ccam!12, thick, minimum size=0.68cm, inner sep=1pt}]
+  \foreach \k in {1,2,3} \node[un] (u\k) at (2*\k+1,1.7) {$u_\k$};
+  \foreach \k in {1,2,3,4} \node[it] (i\k) at (2*\k,0) {$i_\k$};
+  \foreach \a/\b in {1/1,1/2,2/2,2/3,3/3,3/4,1/4} \draw[black!50, thick] (u\a) -- (i\b);
+  \node[anchor=east] at (1.9,1.7) {Người dùng};
+  \node[anchor=east] at (1.3,0) {Item};
+  \begin{scope}[yshift=-2.5cm]
+    \draw[->, >=Stealth, black!55] (0.3,-0.55) -- (9.8,-0.55) node[below left] {điểm $s_{ui}$ giảm dần};
+    \foreach \k/\rel in {1/1,2/0,3/1,4/0,5/0,6/1,7/0,8/0,9/0}{
+      \ifnum\k<5 \node[circle, fill=cxanh, text=white, minimum size=0.6cm, inner sep=0pt] at (\k,0) {\k};
+      \else \node[circle, fill=black!12, minimum size=0.6cm, inner sep=0pt] at (\k,0) {\k};\fi
+      \ifnum\rel=1 \node at (\k,0.62) {$\heartsuit$};\fi}
+    \draw[dashed, ccam, thick] (4.5,-0.75) -- (4.5,1.0) node[right, text=black] {ngưỡng Top-K ($K=4$)};
+  \end{scope}
+\end{tikzpicture}
+\caption[Đồ thị hai phía người dùng--item và danh sách xếp hạng Top-K]{Đồ thị hai phía người dùng--item (trên) và danh sách xếp hạng của một người dùng với $K=4$ (dưới). Ký hiệu $\heartsuit$ đánh dấu item mà người dùng thực sự tương tác trong tập kiểm tra.}
+\label{fig:bipartite}
+\end{figure}
+
+Phần lớn mô hình hiện nay biểu diễn mỗi người dùng và mỗi item bằng một vector $\z_u,\z_i\in\mathbb{R}^d$, rồi tính điểm yêu thích bằng tích vô hướng $s_{ui}=\z_u^\top\z_i$. Danh sách gợi ý của $u$ gồm $K$ item có điểm cao nhất trong số các item chưa tương tác:
+\begin{equation}
+  \RK=\operatorname*{Top\text{-}K}_{i\in\I\setminus\Nu}\{s_{ui}\}.
+  \label{eq:topk}
+\end{equation}
+Phần dưới của Hình~\ref{fig:bipartite} minh hoạ danh sách này: item đứng thứ 6 dù phù hợp nhưng nằm ngoài ngưỡng nên không được hiển thị. Cách tính điểm theo công thức~\eqref{eq:topk} bắt nguồn từ phương pháp phân rã ma trận (MF)~\cite{koren2009mf}, trong đó các vector được học trực tiếp từ dữ liệu tương tác mà không dùng cấu trúc đồ thị.
+
+\section{Các độ đo Top-K}
+\label{section:2.2}
+Gọi $\Tu$ là tập item mà người dùng $u$ tương tác trong tập kiểm tra. Hai độ đo cơ bản là tỉ lệ item đúng trong danh sách và tỉ lệ item đúng được tìm thấy:
+\begin{equation}
+  \mathrm{Precision@K}(u)=\frac{|\RK\cap\Tu|}{K},\qquad
+  \mathrm{Recall@K}(u)=\frac{|\RK\cap\Tu|}{|\Tu|}.
+  \label{eq:precision}
+\end{equation}
+Với mỗi người dùng, hai độ đo chỉ khác nhau hằng số nhân $K/|\Tu|$, nên tối ưu một độ đo cũng là tối ưu độ đo còn lại.
+
+Precision@K và Recall@K không phân biệt vị trí bên trong danh sách. NDCG@K~\cite{jarvelin2002ndcg} khắc phục điều này bằng cách giảm dần giá trị của item đúng theo thứ hạng:
+\begin{equation}
+  \mathrm{NDCG@K}(u)=\frac{\sum_{r=1}^{K}\mathbb{I}(i_r\in\Tu)/\log_2(r+1)}{\sum_{r=1}^{\min(K,|\Tu|)}1/\log_2(r+1)},
+  \label{eq:ndcg}
+\end{equation}
+trong đó $i_r$ là item ở hạng $r$ và $\mathbb{I}(\cdot)$ là hàm chỉ thị. Mẫu số là giá trị lớn nhất có thể đạt, nên NDCG@K luôn nằm trong đoạn $[0,1]$.
+
+Cả ba độ đo đều phụ thuộc vào phép sắp xếp và hàm chỉ thị. Khi các vector biểu diễn thay đổi một lượng nhỏ mà thứ hạng chưa đổi, giá trị độ đo giữ nguyên; khi thứ hạng đổi, giá trị nhảy bậc. Do đó đạo hàm của chúng bằng 0 ở hầu hết mọi nơi và không dùng trực tiếp để tối ưu được. Đây là khó khăn kỹ thuật chính mà TopKGAT phải giải quyết.
+
+\section{Mạng nơ-ron đồ thị cho hệ gợi ý}
+\label{section:2.3}
+Mạng nơ-ron đồ thị cập nhật biểu diễn của một nút bằng cách tổng hợp biểu diễn của các nút kề. Sau $L$ tầng, mỗi nút nhận được thông tin từ những nút cách nó tối đa $L$ bước. Trên đồ thị người dùng--item, hai bước nối những người dùng có chung item, tức mô hình khai thác được tín hiệu cộng tác bậc cao mà MF không biểu diễn tường minh.
+
+GCN~\cite{kipf2017gcn} thực hiện phép tổng hợp này kèm ma trận trọng số và hàm phi tuyến ở mỗi tầng. LightGCN~\cite{he2020lightgcn} chỉ ra rằng với bài toán lọc cộng tác, hai thành phần đó không cần thiết và có thể làm giảm hiệu năng. Mô hình rút gọn thành phép cộng láng giềng có chuẩn hoá theo bậc:
+\begin{equation}
+  \z_u^{(l+1)}=\sum_{i\in\Nu}\frac{1}{\sqd}\,\z_i^{(l)},\qquad
+  \z_i^{(l+1)}=\sum_{u\in\Ni}\frac{1}{\sqd}\,\z_u^{(l)},
+  \label{eq:lightgcn}
+\end{equation}
+và biểu diễn cuối cùng là trung bình của mọi tầng. LightGCN++~\cite{lee2024lightgcnpp} điều chỉnh cách chuẩn hoá và cách kết hợp các tầng, còn ReducedGCN~\cite{kim2025reducedgcn} giảm ảnh hưởng của những tương tác ít liên quan.
+
+Trong công thức~\eqref{eq:lightgcn}, trọng số của một láng giềng chỉ phụ thuộc vào bậc của hai nút, không phụ thuộc vào mức độ phù hợp giữa chúng. Ngoài ra, khi chồng nhiều tầng, biểu diễn của các nút dần giống nhau, gọi là hiện tượng làm trơn quá mức (over-smoothing)~\cite{chen2020oversmoothing}. Hiện tượng này đi ngược yêu cầu phân biệt item phù hợp với item không phù hợp.
+
+\section{Mạng chú ý đồ thị}
+\label{section:2.4}
+GAT~\cite{velickovic2018gat} thay trọng số cố định bằng trọng số học được. Với nút $v$ và láng giềng $w\in\mathcal{N}_v$, mạng tính
+\begin{equation}
+  \alpha_{vw}=\operatorname{softmax}_{w}\big(a(\z_v,\z_w)\big),\qquad
+  \z_v'=\sum_{w\in\mathcal{N}_v}\alpha_{vw}\,\z_w,
+  \label{eq:gat}
+\end{equation}
+trong đó $a(\cdot,\cdot)$ là hàm đo mức độ liên quan. NGAT4Rec~\cite{song2020ngat4rec} điều chỉnh GAT cho hệ gợi ý bằng cách đo mức độ liên quan qua độ tương đồng giữa hai vector và thay softmax bằng chuẩn hoá theo bậc. MGFormer~\cite{chen2024mgformer} và Rankformer~\cite{chen2025rankformer} mở rộng phạm vi chú ý ra toàn bộ nút theo kiến trúc transformer; chi phí tính toán lớn nên các mô hình này phải dùng kỹ thuật che hoặc xấp xỉ.
+
+Các hàm chú ý thông dụng như softmax và ReLU đều đơn điệu: láng giềng càng giống nút đích thì trọng số càng lớn. Xét theo mục tiêu Top-K, item có điểm rất cao đã chắc chắn nằm trong danh sách, nên việc tiếp tục tăng điểm cho nó không làm Precision@K tăng. Nhận xét này là động lực để TopKGAT dùng một hàm không đơn điệu, được trình bày ở mục~\ref{section:3.4}.
+
+\section{Hàm mất mát cho bài toán xếp hạng}
+\label{section:2.5}
+BPR~\cite{rendle2009bpr} là hàm mất mát phổ biến nhất cho phản hồi ngầm. Với mỗi cặp $(u,i)\in\D$, một item $j\notin\Nu$ được lấy ngẫu nhiên làm mẫu âm, và mô hình được phạt khi điểm của $j$ gần hoặc cao hơn điểm của $i$:
+\begin{equation}
+  \mathcal{L}_{\mathrm{BPR}}=-\frac{1}{|\D|}\sum_{(u,i)\in\D}\log\sigma(s_{ui}-s_{uj}),
+  \label{eq:bpr}
+\end{equation}
+với $\sigma(x)=1/(1+e^{-x})$. Do mẫu âm được lấy đều trên toàn bộ danh mục, BPR tối ưu thứ tự của cả danh sách và không ưu tiên $K$ vị trí đầu.
+
+Hàm softmax lấy mẫu (SSM) so sánh item đúng với nhiều mẫu âm cùng lúc:
+\begin{equation}
+  \mathcal{L}_{\mathrm{SSM}}=-\frac{1}{|\D|}\sum_{(u,i)\in\D}\log\frac{\exp(s_{ui}/\tau_s)}{\exp(s_{ui}/\tau_s)+\sum_{j\in\mathcal{S}_u}\exp(s_{uj}/\tau_s)},
+  \label{eq:ssm}
+\end{equation}
+trong đó $\mathcal{S}_u$ là tập mẫu âm của $u$ và $\tau_s$ là nhiệt độ. Mẫu âm có điểm càng cao thì đóng góp vào gradient càng lớn, nên hàm này chú trọng những item đang cạnh tranh ở đầu danh sách. Nghiên cứu của Wu và cộng sự~\cite{wu2024ssm} phân tích các ưu điểm của SSM trong gợi ý, bao gồm mối liên hệ với NDCG. Gần đây, SL@K~\cite{yang2025breaking} đưa thẳng ngưỡng Top-K vào hàm mất mát, sử dụng cùng kỹ thuật phân vị mà TopKGAT dùng cho kiến trúc.
+
+\section{So sánh các hướng tiếp cận}
+\label{section:2.6}
+Bảng~\ref{tab:compare} tổng hợp các phương pháp đã trình bày theo ba tiêu chí: cách xác định trọng số láng giềng, phạm vi tổng hợp thông tin và mục tiêu mà kiến trúc hướng tới.
+
+\begin{table}[H]
+\centering
+\caption{So sánh các phương pháp gợi ý theo cách thiết kế kiến trúc}
+\label{tab:compare}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{Trọng số láng giềng} & \textbf{Phạm vi} & \textbf{Mục tiêu kiến trúc} \\
+\midrule
+MF & Không dùng đồ thị & Không có & Không có \\
+LightGCN & Cố định theo bậc & Láng giềng & Làm trơn trên đồ thị \\
+GAT, NGAT4Rec & Học được, hàm đơn điệu & Láng giềng & Làm trơn có chọn lọc \\
+MGFormer & Chú ý có che & Toàn cục & Biểu diễn tổng quát \\
+Rankformer & Từ gradient của BPR & Toàn cục (xấp xỉ) & Xếp hạng toàn bộ \\
+TopKGAT & Từ gradient của Precision@K & Láng giềng & Xếp hạng trong Top-K \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Từ Bảng~\ref{tab:compare} có thể thấy Rankformer là công trình gần nhất với TopKGAT, vì cả hai cùng suy ra kiến trúc từ gradient của một hàm mục tiêu. Rankformer có hai hạn chế: mục tiêu BPR tính trên toàn danh sách, và cơ chế chú ý toàn cục buộc mô hình phải xấp xỉ cũng như lưu nhiều biến trung gian. TopKGAT thay BPR bằng Precision@K; đồng thời, do chỉ tổng hợp trên các cạnh có thật của đồ thị, mô hình có độ phức tạp tính toán cùng bậc với LightGCN.
+
+Như vậy, chương này đã chỉ ra rằng các độ đo Top-K không lấy đạo hàm được, và các kiến trúc đồ thị hiện có hoặc không gắn với mục tiêu xếp hạng, hoặc gắn với mục tiêu trên toàn danh sách. Chương~\ref{chapter:Methodology} trình bày cách TopKGAT xử lý hai vấn đề này.
+
+\end{document}

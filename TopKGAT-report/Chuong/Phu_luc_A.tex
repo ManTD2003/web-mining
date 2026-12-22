@@ -1,0 +1,119 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+Phụ lục này liệt kê kết quả trên tập kiểm tra của từng lần chạy đã dùng trong Chương~\ref{chapter:SolutionAndContribution}. Cột ``Epoch tốt nhất'' là epoch có NDCG@20 cao nhất trên tập validation; cột ``Epoch dừng'' là epoch cuối cùng trước khi quá trình huấn luyện kết thúc. Bảng~\ref{tab:a1} ứng với mục~\ref{section:5.1}, Bảng~\ref{tab:a2} ứng với mục~\ref{section:5.2}, Bảng~\ref{tab:a3} và Bảng~\ref{tab:a4} ứng với mục~\ref{section:5.3}.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả mô hình gốc theo từng hạt giống}
+\label{tab:a1}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Dữ liệu} & \textbf{Hạt giống} & \textbf{NDCG@20} & \textbf{Recall@20} & \textbf{Epoch tốt nhất} & \textbf{Epoch dừng} \\
+\midrule
+Ali-Display & 12345 & 0,0687 & 0,1265 & 1220 & 1420 \\
+ & 1 & 0,0688 & 0,1264 & 780 & 980 \\
+ & 2 & 0,0688 & 0,1263 & 1020 & 1220 \\
+ & 3 & 0,0683 & 0,1256 & 840 & 1040 \\
+ & 4 & 0,0683 & 0,1262 & 640 & 840 \\
+\midrule
+Epinions & 12345 & 0,0590 & 0,0957 & 1480 & 1680 \\
+ & 1 & 0,0585 & 0,0949 & 1440 & 1640 \\
+ & 2 & 0,0587 & 0,0960 & 1420 & 1620 \\
+ & 3 & 0,0582 & 0,0942 & 1260 & 1460 \\
+ & 4 & 0,0580 & 0,0943 & 920 & 1120 \\
+\midrule
+Food & 12345 & 0,0312 & 0,0508 & 2000 & 2000 \\
+ & 1 & 0,0293 & 0,0483 & 1020 & 1220 \\
+ & 2 & 0,0294 & 0,0484 & 1020 & 1220 \\
+ & 3 & 0,0257 & 0,0440 & 100 & 300 \\
+ & 4 & 0,0295 & 0,0487 & 960 & 1160 \\
+\midrule
+Gowalla & 12345 & 0,1189 & 0,1663 & 1980 & 2000 \\
+ & 1 & 0,1185 & 0,1660 & 1840 & 2000 \\
+ & 2 & 0,1187 & 0,1661 & 1740 & 1940 \\
+ & 3 & 0,1191 & 0,1663 & 1980 & 2000 \\
+ & 4 & 0,1190 & 0,1664 & 2000 & 2000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{NDCG@20 theo nhiệt độ $T$ của hàm kích hoạt và hạt giống}
+\label{tab:a2}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Dữ liệu} & $T$ & \textbf{Seed 12345} & \textbf{Seed 1} & \textbf{Seed 2} & \textbf{Epoch tốt nhất (TB)} \\
+\midrule
+Ali-Display & 0,25 & 0,0678 & 0,0680 & 0,0671 & 867 \\
+ & 0,5 & 0,0680 & 0,0680 & 0,0676 & 1033 \\
+ & 1 & 0,0687 & 0,0688 & 0,0688 & 1007 \\
+ & 2 & 0,0687 & 0,0685 & 0,0681 & 813 \\
+ & $\infty$ & 0,0686 & 0,0684 & 0,0689 & 1047 \\
+\midrule
+Epinions & 0,25 & 0,0568 & 0,0569 & 0,0568 & 1300 \\
+ & 0,5 & 0,0585 & 0,0579 & 0,0582 & 1120 \\
+ & 1 & 0,0590 & 0,0585 & 0,0587 & 1447 \\
+ & 2 & 0,0592 & 0,0591 & 0,0590 & 1520 \\
+ & $\infty$ & 0,0589 & 0,0588 & 0,0590 & 1527 \\
+\midrule
+Food & 0,25 & 0,0295 & 0,0255 & 0,0257 & 827 \\
+ & 0,5 & 0,0295 & 0,0289 & 0,0296 & 1400 \\
+ & 1 & 0,0312 & 0,0293 & 0,0294 & 1347 \\
+ & 2 & 0,0313 & 0,0310 & 0,0312 & 1933 \\
+ & $\infty$ & 0,0310 & 0,0312 & 0,0312 & 1973 \\
+\midrule
+Gowalla & 1 & 0,1189 & 0,1185 & 0,1187 & 1853 \\
+ & $\infty$ & 0,1187 & 0,1196 & 0,1191 & 1633 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption[Lựa chọn nhiệt độ của softmax lấy mẫu]{Lựa chọn nhiệt độ $\tau_s$ của softmax lấy mẫu với hạt giống 12345 (V: validation, K: kiểm tra)}
+\label{tab:a3}
+\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Ali-Display}} & \multicolumn{2}{c}{\textbf{Epinions}} & \multicolumn{2}{c}{\textbf{Food}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+$\tau_s$ & V & K & V & K & V & K \\
+\midrule
+0,1 & 0,0569 & 0,0595 & 0,0458 & 0,0534 & \textbf{0,0244} & 0,0290 \\
+0,3 & 0,0587 & 0,0619 & 0,0469 & 0,0556 & 0,0219 & 0,0251 \\
+1 & 0,0600 & 0,0636 & 0,0480 & 0,0563 & 0,0221 & 0,0256 \\
+3 & 0,0604 & 0,0642 & 0,0492 & 0,0575 & 0,0223 & 0,0254 \\
+10 & \textbf{0,0627} & 0,0658 & \textbf{0,0512} & 0,0586 & 0,0223 & 0,0254 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả softmax lấy mẫu với nhiệt độ được chọn theo từng hạt giống}
+\label{tab:a4}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Dữ liệu} & $\tau_s$ & \textbf{Hạt giống} & \textbf{NDCG@20} & \textbf{Recall@20} & \textbf{Epoch tốt nhất} & \textbf{Epoch dừng} \\
+\midrule
+Ali-Display & 10 & 12345 & 0,0658 & 0,1205 & 360 & 560 \\
+ &  & 1 & 0,0659 & 0,1213 & 300 & 500 \\
+ &  & 2 & 0,0651 & 0,1199 & 300 & 500 \\
+\midrule
+Epinions & 10 & 12345 & 0,0586 & 0,0948 & 1220 & 1420 \\
+ &  & 1 & 0,0594 & 0,0949 & 1740 & 1940 \\
+ &  & 2 & 0,0590 & 0,0951 & 1580 & 1780 \\
+\midrule
+Food & 0,1 & 12345 & 0,0290 & 0,0473 & 820 & 1020 \\
+ &  & 1 & 0,0251 & 0,0428 & 120 & 320 \\
+ &  & 2 & 0,0253 & 0,0436 & 40 & 240 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

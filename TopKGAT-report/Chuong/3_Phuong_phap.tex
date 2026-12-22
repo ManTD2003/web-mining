@@ -1,0 +1,441 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+Chương~\ref{chapter:Related_works} đã chỉ ra hai vấn đề: các độ đo Top-K không lấy đạo hàm được, và các kiến trúc đồ thị hiện có chưa gắn với độ đo này. Chương này trình bày cách TopKGAT~\cite{chen2026topkgat} giải quyết từng vấn đề. Mục~\ref{section:3.1} giới thiệu tổng quan, mục~\ref{section:3.2} làm trơn Precision@K, mục~\ref{section:3.3} suy ra công thức tầng mạng, mục~\ref{section:3.4} phân tích hàm kích hoạt và ngưỡng, mục~\ref{section:3.5} trình bày quá trình huấn luyện. Mục~\ref{section:3.6} đối chiếu suy diễn với mã nguồn.
+
+\section{Tổng quan phương pháp}
+\label{section:3.1}
+Ý tưởng trung tâm của TopKGAT là để mỗi tầng mạng thực hiện một bước làm tăng Precision@K. Quá trình xây dựng gồm hai giai đoạn. Giai đoạn thứ nhất biến Precision@K từ một độ đo rời rạc thành hàm liên tục, lấy đạo hàm được. Giai đoạn thứ hai tính gradient của hàm này theo các vector biểu diễn; công thức của một bước tăng gradient chính là phép lan truyền của một tầng mạng.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig1-overview.png}
+\caption{Tổng quan kiến trúc TopKGAT (nguồn: Hình 1 trong~\cite{chen2026topkgat})}
+\label{fig:overview}
+\end{figure}
+
+Hình~\ref{fig:overview} minh hoạ một tầng của mô hình. Với mỗi cạnh $(u,i)$ trên đồ thị tương tác, mạng tính độ tương đồng $s_{ui}^{(l)}$ giữa hai vector, đưa giá trị này qua hàm kích hoạt dạng chuông có tâm tại ngưỡng $\bul$, rồi dùng kết quả làm trọng số để tổng hợp thông tin theo cả hai chiều. Phần bên phải của hình cho biết nguồn gốc của hàm kích hoạt: ngưỡng $\beta_u^K$ là điểm của item đứng thứ $K$, còn hàm dạng chuông là đạo hàm của hàm sigmoid dùng để làm trơn.
+
+Bảng~\ref{tab:steps} liệt kê các bước biến đổi từ Precision@K đến công thức tầng mạng. Mỗi bước giải quyết một trở ngại cụ thể, nhưng cũng kèm theo một xấp xỉ hoặc giả định. Phần còn lại của chương lần lượt trình bày từng bước theo thứ tự này.
+
+\begin{table}[H]
+\centering
+\caption{Các bước biến đổi từ Precision@K đến một tầng của TopKGAT}
+\label{tab:steps}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{4.6cm}l@{}}
+\toprule
+\textbf{Trở ngại} & \textbf{Cách xử lý} & \textbf{Xấp xỉ hoặc giả định} & \textbf{Mục} \\
+\midrule
+Top-K cần phép sắp xếp & So sánh điểm với ngưỡng $\beta_u^K$ & Không có điểm trùng nhau & \ref{section:3.2.1} \\
+Hàm chỉ thị có đạo hàm bằng 0 & Thay bằng hàm sigmoid & Sai số lớn nhất ở gần ngưỡng & \ref{section:3.2.2} \\
+Không biết tập kiểm tra khi huấn luyện & Dùng tập tương tác $\Nu$, chuẩn hoá theo bậc, thêm điều chuẩn & Item đã tương tác đại diện cho item sẽ tương tác & \ref{section:3.2.3} \\
+Cần kiến trúc, không chỉ hàm mục tiêu & Coi mỗi bước tăng gradient là một tầng & Ngưỡng là hằng số khi lấy đạo hàm & \ref{section:3.3} \\
+Tính ngưỡng chính xác quá tốn kém & Học ngưỡng $\bul$ từ dữ liệu & Ngưỡng không còn gắn với một giá trị $K$ & \ref{section:3.4.2} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Làm trơn Precision@K}
+\label{section:3.2}
+
+\subsection{Thay phép sắp xếp bằng ngưỡng phân vị}
+\label{section:3.2.1}
+Khó khăn thứ nhất là tập $\RK$ được xác định qua phép sắp xếp. Gọi $\beta_u^K$ là điểm thấp nhất trong danh sách Top-K của $u$:
+\begin{equation}
+  \beta_u^K=\inf\{s_{ui}: i\in\RK\}.
+  \label{eq:quantile}
+\end{equation}
+Khi không có điểm trùng nhau, item $i$ thuộc danh sách Top-K khi và chỉ khi $s_{ui}\ge\beta_u^K$. Thật vậy, mọi item trong danh sách có điểm không thấp hơn điểm nhỏ nhất của danh sách, còn mọi item ngoài danh sách có điểm thấp hơn item cuối cùng được chọn. Nhờ vậy, điều kiện về thứ hạng, vốn phụ thuộc vào toàn bộ các item khác, được thay bằng một phép so sánh giữa điểm của item và một con số duy nhất. Số item đúng trong danh sách trở thành
+\begin{equation}
+  |\RK\cap\Tu|=\sum_{i\in\Tu}\mathbb{I}(s_{ui}\ge\beta_u^K).
+  \label{eq:indicator}
+\end{equation}
+
+Phép biến đổi này chưa làm mất thông tin: hai vế của~\eqref{eq:indicator} bằng nhau chính xác. Giá trị $K$ lúc này nằm hoàn toàn trong ngưỡng: $K$ càng nhỏ thì $\beta_u^K$ càng cao. Ngưỡng cũng khác nhau giữa các người dùng, vì phân bố điểm của mỗi người dùng khác nhau.
+
+\subsection{Thay hàm bước nhảy bằng hàm sigmoid}
+\label{section:3.2.2}
+Khó khăn thứ hai là hàm chỉ thị trong công thức~\eqref{eq:indicator} có đạo hàm bằng 0 ở mọi điểm khác ngưỡng. TopKGAT thay hàm này bằng hàm sigmoid:
+\begin{equation}
+  \mathrm{Precision@K}(u)\approx\frac{1}{K}\sum_{i\in\Tu}\sigma(s_{ui}-\beta_u^K).
+  \label{eq:smooth}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[baocao, group style={group size=2 by 1, horizontal sep=1.9cm},
+    width=0.5\textwidth, height=5.2cm, xmin=-6, xmax=6, xtick={-4,-2,0,2,4}, xlabel={$s_{ui}-\beta_u^K$}, ymajorgrids]
+  \nextgroupplot[title={Hàm chỉ thị và hàm sigmoid}, ymin=-0.05, ymax=1.35, ytick={0,0.5,1}]
+    \addplot[black!60, thick, dashed] coordinates {(-6,0) (0,0) (0,1) (6,1)};
+    \addplot[cxanh, very thick, domain=-6:6, samples=90] {1/(1+exp(-x))};
+    \node[font=\footnotesize, anchor=south] at (axis cs:-3,1.0) {$\mathbb{I}(s_{ui}\ge\beta_u^K)$};
+    \draw[black!50] (axis cs:-1.2,1.05) -- (axis cs:-0.05,0.85);
+    \node[font=\footnotesize, anchor=west] at (axis cs:1.6,0.6) {$\sigma(s_{ui}-\beta_u^K)$};
+    \draw[black!50] (axis cs:1.6,0.62) -- (axis cs:0.75,0.67);
+  \nextgroupplot[title={Đạo hàm của hàm sigmoid}, ymin=-0.012, ymax=0.32, ytick={0,0.1,0.2}]
+    \addplot[cxanh, very thick, domain=-6:6, samples=90] {1/((1+exp(-x))*(1+exp(x)))};
+    \addplot[only marks, mark=*, mark size=2.2pt, cxanh] coordinates {(0,0.25)};
+    \node[font=\footnotesize, anchor=south] at (axis cs:0,0.255) {cực đại $1/4$ tại ngưỡng};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Làm trơn hàm chỉ thị bằng hàm sigmoid (trái) và đạo hàm tương ứng (phải)}
+\label{fig:sigmoid}
+\end{figure}
+
+Hình~\ref{fig:sigmoid} so sánh hai hàm. Khác với hàm chỉ thị, hàm sigmoid có đạo hàm dương ở mọi điểm, và đạo hàm lớn nhất tại đúng ngưỡng. Điều này có nghĩa là những item đang ở ranh giới của danh sách Top-K nhận gradient mạnh nhất. Đây là tính chất quyết định dạng hàm kích hoạt ở mục~\ref{section:3.4}.
+
+Cái giá của phép làm trơn là sai số. Đặt $x=s_{ui}-\beta_u^K$, từ định nghĩa của hàm sigmoid suy ra khoảng cách giữa hai hàm là
+\begin{equation}
+  \big|\,\mathbb{I}(x\ge0)-\sigma(x)\,\big|=\frac{1}{1+e^{|x|}}.
+  \label{eq:smootherr}
+\end{equation}
+Sai số lớn nhất bằng $1/2$ tại ngưỡng và giảm theo hàm mũ khi điểm rời xa ngưỡng; để sai số nhỏ hơn 0,05 cần $|x|>\ln19\approx2{,}94$. Như vậy, công thức~\eqref{eq:smooth} chỉ gần với Precision@K khi điểm số trải trên một khoảng đủ rộng so với 1. Nhận xét này trở nên quan trọng ở mục~\ref{section:3.6}, vì trong mã nguồn $|x|$ luôn nhỏ hơn 2.
+
+\subsection{Ví dụ minh hoạ}
+\label{section:3.2.ex}
+Để thấy rõ tác dụng của hai phép thay thế, xét lại người dùng trong Hình~\ref{fig:bipartite} với $K=4$ và ba item đúng ở hạng 1, 3 và 6. Bảng~\ref{tab:example} gán cho chín item các điểm số giả định. Item hạng 4 có điểm 0,8 nên $\beta_u^K=0{,}8$.
+
+\begin{table}[H]
+\centering
+\caption[Ví dụ làm trơn Precision@4 cho một người dùng]{Ví dụ làm trơn Precision@4 cho một người dùng (điểm số giả định; $\heartsuit$ là item đúng)}
+\label{tab:example}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Hạng} & 1\,$\heartsuit$ & 2 & 3\,$\heartsuit$ & 4 & 5 & 6\,$\heartsuit$ & 7 & 8 & 9 \\
+\midrule
+$s_{ui}$ & 2,6 & 2,1 & 1,4 & 0,8 & 0,5 & 0,3 & $-$0,4 & $-$1,0 & $-$1,9 \\
+$x=s_{ui}-\beta_u^K$ & 1,8 & 1,3 & 0,6 & 0 & $-$0,3 & $-$0,5 & $-$1,2 & $-$1,8 & $-$2,7 \\
+$\mathbb{I}(x\ge0)$ & 1 & 1 & 1 & 1 & 0 & 0 & 0 & 0 & 0 \\
+$\sigma(x)$ & 0,86 & 0,79 & 0,65 & 0,50 & 0,43 & 0,38 & 0,23 & 0,14 & 0,06 \\
+$\sigma'(x)$ & 0,12 & 0,17 & 0,23 & 0,25 & 0,24 & 0,24 & 0,18 & 0,12 & 0,06 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Giá trị chính xác là Precision@4 $=2/4=0{,}50$, vì chỉ item hạng 1 và hạng 3 vượt ngưỡng. Giá trị làm trơn là $(0{,}86+0{,}65+0{,}38)/4\approx0{,}47$, khá gần giá trị đúng. Khác biệt nằm ở phản ứng với thay đổi nhỏ. Nếu điểm của item hạng 6 tăng từ 0,3 lên 0,4, Precision@4 vẫn giữ nguyên vì item này chưa vào danh sách, nên độ đo gốc không cho biết đây là một thay đổi có lợi. Giá trị làm trơn thì tăng, và mức tăng tỉ lệ với $\sigma'(x)$.
+
+Hàng cuối của bảng còn cho thấy thứ tự ưu tiên giữa các item đúng. Item hạng 6 có $\sigma'=0{,}24$, gần gấp đôi item hạng 1 ($0{,}12$), dù item hạng 1 giống người dùng hơn nhiều. Lý do là item hạng 1 đã ở trong danh sách, còn item hạng 6 chỉ cần tăng hơn 0,5 điểm là vượt ngưỡng và nâng Precision@4 lên 0,75.
+
+\subsection{Hàm mục tiêu trên toàn đồ thị}
+\label{section:3.2.3}
+Để dùng cho kiến trúc mạng, công thức~\eqref{eq:smooth} được mở rộng từ một người dùng sang toàn bộ đồ thị:
+\begin{equation}
+  \J=\sum_{u\in\U}\sum_{i\in\Nu}\frac{\sigma(s_{ui}-\beta_u)}{\sqd}-\lambda\|\Z\|_2^2,
+  \label{eq:objective}
+\end{equation}
+trong đó $\Z\in\mathbb{R}^{(n+m)\times d}$ là ma trận chứa mọi vector biểu diễn. So với~\eqref{eq:smooth}, có bốn thay đổi.
+
+Thứ nhất, hằng số $1/K$ được bỏ. Hằng số này nhân đều vào mọi số hạng nên không ảnh hưởng đến vị trí cực đại.
+
+Thứ hai, tập kiểm tra $\Tu$ được thay bằng tập tương tác đã biết $\Nu$, vì mô hình không được phép nhìn thấy tập kiểm tra khi huấn luyện. Sự thay thế này còn có một hệ quả về cấu trúc: tổng trong~\eqref{eq:objective} chạy đúng trên các cạnh của đồ thị $\mathcal{G}$, nên gradient của nó tự nhiên có dạng một phép tổng hợp láng giềng. Tuy vậy, đây là một giả định. Khi đánh giá, các item trong $\Nu$ bị loại khỏi danh sách gợi ý theo~\eqref{eq:topk}; hàm mục tiêu vì thế đưa những item \textit{đã} tương tác lên trên ngưỡng, với kỳ vọng những item tương tự cũng được đẩy lên theo.
+
+Thứ ba, mỗi số hạng được chia cho $\sqd$, tương tự LightGCN. Nếu không có hệ số này, một item phổ biến có mặt trong rất nhiều số hạng và sẽ lấn át phần còn lại của hàm mục tiêu.
+
+Thứ tư, số hạng điều chuẩn $\lambda\|\Z\|_2^2$ được thêm vào để ổn định. Nếu thiếu nó, chỉ cần kéo dài các vector có $s_{ui}>0$ là $\sigma(\cdot)$ tiến về 1, tức hàm mục tiêu tăng mà không cần xếp hạng tốt hơn.
+
+\section{Từ gradient đến tầng mạng}
+\label{section:3.3}
+Khi đã có hàm mục tiêu lấy đạo hàm được, cách dùng thông thường là đưa nó vào hàm mất mát. TopKGAT chọn hướng khác: đưa chính quá trình tối ưu hàm này vào bên trong mạng. Mục này trình bày lần lượt ý tưởng, phép lấy đạo hàm, và các bước rút gọn dẫn đến công thức cuối cùng.
+
+\subsection{Coi mỗi tầng là một bước tăng gradient}
+Để tăng $\J$, các vector được cập nhật theo hướng gradient với độ dài bước $\tau$:
+\begin{equation}
+  \Z^{(l+1)}=\Z^{(l)}+\tau\frac{\partial\J}{\partial\Z^{(l)}}.
+  \label{eq:ascent}
+\end{equation}
+TopKGAT coi chỉ số bước $l$ là chỉ số tầng: thực hiện $L$ bước tăng gradient tương ứng với đi qua mạng $L$ tầng. Khai triển Taylor bậc nhất cho biết vì sao mỗi bước có lợi:
+\begin{equation}
+  \J\big(\Z^{(l+1)}\big)=\J\big(\Z^{(l)}\big)+\tau\left\|\frac{\partial\J}{\partial\Z^{(l)}}\right\|_2^2+O(\tau^2).
+  \label{eq:taylor}
+\end{equation}
+Số hạng thứ hai không âm, nên khi $\tau$ đủ nhỏ, đầu ra của tầng sau có giá trị mục tiêu không thấp hơn đầu vào. Theo cách nhìn này, kiến trúc đã mang sẵn xu hướng ưu tiên Top-K ngay trong phép lan truyền, thay vì chỉ trông chờ vào hàm mất mát ở đầu ra.
+
+\subsection{Tính gradient theo vector biểu diễn}
+Xét vector $\z_u$ của một người dùng. Trong tổng ở~\eqref{eq:objective}, chỉ các cạnh nối với $u$ chứa $\z_u$, nên các số hạng của người dùng khác có đạo hàm bằng 0. Xem ngưỡng $\beta_u$ là hằng số đối với $\Z$ và áp dụng quy tắc dây chuyền cho từng cạnh còn lại:
+\begin{equation}
+  \frac{\partial\,\sigma(s_{ui}-\beta_u)}{\partial\z_u}
+  =\sigma'(s_{ui}-\beta_u)\,\frac{\partial s_{ui}}{\partial\z_u}
+  =\sigma'(s_{ui}-\beta_u)\,\z_i,
+  \label{eq:chain}
+\end{equation}
+trong đó $\partial s_{ui}/\partial\z_u=\z_i$ vì $s_{ui}=\z_u^\top\z_i$, và
+\begin{equation}
+  \sigma'(x)=\frac{e^{-x}}{(1+e^{-x})^2}=\sigma(x)\big(1-\sigma(x)\big)=\frac{1}{(1+e^{-x})(1+e^{x})}.
+  \label{eq:sigmaprime}
+\end{equation}
+Mỗi thừa số trong~\eqref{eq:chain} có một ý nghĩa riêng. Vector $\z_i$ là \textit{hướng} cần di chuyển: muốn tăng điểm của item $i$, người dùng phải tiến lại gần item đó. Hệ số $\sigma'(s_{ui}-\beta_u)$ là \textit{mức độ ưu tiên} của item $i$, lớn nhất khi item nằm ở ranh giới Top-K.
+
+Cộng trên mọi cạnh của $u$ và thêm đạo hàm của số hạng điều chuẩn, ta được
+\begin{equation}
+  \frac{\partial\J}{\partial\z_u}=\sum_{i\in\Nu}\frac{\sigma'(\z_u^\top\z_i-\beta_u)}{\sqd}\,\z_i-2\lambda\z_u.
+  \label{eq:gradu}
+\end{equation}
+Vai trò của $\z_u$ và $\z_i$ trong tích vô hướng là như nhau, nên với một item, phép tính tương tự cho
+\begin{equation}
+  \frac{\partial\J}{\partial\z_i}=\sum_{u\in\Ni}\frac{\sigma'(\z_u^\top\z_i-\beta_u)}{\sqd}\,\z_u-2\lambda\z_i.
+  \label{eq:gradi}
+\end{equation}
+Hai công thức dùng chung một hệ số trên mỗi cạnh. Ở chiều item, ngưỡng vẫn là $\beta_u$ của từng người dùng láng giềng, không có ngưỡng riêng cho item, vì danh sách Top-K chỉ được định nghĩa cho người dùng.
+
+\subsection{Chuẩn hoá hệ số và công thức tổng quát}
+Thay~\eqref{eq:gradu} vào~\eqref{eq:ascent} rồi gom các số hạng chứa $\z_u^{(l)}$:
+\begin{equation}
+  \z_u^{(l+1)}=(1-2\tau\lambda)\,\z_u^{(l)}+\tau\sum_{i\in\Nu}\frac{\sigma'\big(\z_u^{(l)\top}\z_i^{(l)}-\beta_u\big)}{\sqd}\,\z_i^{(l)}.
+  \label{eq:substitute}
+\end{equation}
+Do $\max\sigma'=1/4$, các trọng số ở đây khá nhỏ. Bài báo đặt $\omega(x)=4\sigma'(x)$ để trọng số nằm trong khoảng $(0,1]$. Hằng số 4 và hằng số 2 được hấp thụ bằng cách đổi tham số $\tilde\tau=\tau/4$ và $\tilde\lambda=8\lambda$, khi đó $\tilde\tau\tilde\lambda=2\tau\lambda$ và $\tilde\tau\omega=\tau\sigma'$. Viết lại $\tau,\lambda$ thay cho $\tilde\tau,\tilde\lambda$ để gọn ký hiệu, ta được
+\begin{equation}
+  \z_u^{(l+1)}=(1-\tau\lambda)\,\z_u^{(l)}+\tau\sum_{i\in\Nu}\frac{\omega\big(\z_u^{(l)\top}\z_i^{(l)}-\bul\big)}{\sqd}\,\z_i^{(l)}.
+  \label{eq:general}
+\end{equation}
+Ở bước này, ngưỡng $\beta_u$ được thay bằng tham số học được $\bul$, riêng cho từng người dùng và từng tầng. Công thức có hai phần: phần thứ nhất giữ lại một tỉ lệ $1-\tau\lambda$ của vector cũ, giống kết nối tắt (residual) trong các mạng sâu; phần thứ hai đưa thông tin mới từ láng giềng vào.
+
+\subsection{Công thức của một tầng}
+Bài báo chọn $\tau=\lambda=1$ để giảm số siêu tham số. Phần giữ lại vector cũ triệt tiêu, và công thức của một tầng TopKGAT là
+\begin{equation}
+\begin{aligned}
+  \z_u^{(l+1)}&=\sum_{i\in\Nu}\frac{\omega\big(\z_u^{(l)\top}\z_i^{(l)}-\bul\big)}{\sqd}\,\z_i^{(l)},\\
+  \z_i^{(l+1)}&=\sum_{u\in\Ni}\frac{\omega\big(\z_u^{(l)\top}\z_i^{(l)}-\bul\big)}{\sqd}\,\z_u^{(l)}.
+\end{aligned}
+\label{eq:layer}
+\end{equation}
+
+Công thức~\eqref{eq:layer} có đúng dạng của một mạng chú ý đồ thị: vector mới của người dùng là tổng có trọng số của các item đã tương tác, và ngược lại. Điểm khác biệt là trọng số không được chọn theo kinh nghiệm mà xuất hiện từ phép lấy đạo hàm.
+
+Để thấy rõ cấu trúc của phép lan truyền, có thể viết lại dưới dạng ma trận. Gọi $\mathbf{W}^{(l)}\in\mathbb{R}^{n\times m}$ là ma trận có phần tử $W_{ui}^{(l)}=\omega\big(s_{ui}^{(l)}-\bul\big)/\sqd$ nếu $(u,i)\in\D$ và bằng 0 nếu ngược lại. Khi đó
+\begin{equation}
+  \Z^{(l+1)}=\begin{pmatrix}\mathbf{0}&\mathbf{W}^{(l)}\\ \mathbf{W}^{(l)\top}&\mathbf{0}\end{pmatrix}\Z^{(l)}.
+  \label{eq:matrix}
+\end{equation}
+Dạng này làm rõ ba điều. Ma trận lan truyền là đối xứng, tức một cạnh có cùng trọng số theo cả hai chiều; GAT không có tính chất này vì softmax chuẩn hoá riêng tại từng nút. Ma trận chỉ khác 0 tại các cạnh có thật, nên phép nhân được thực hiện hiệu quả bằng ma trận thưa. Cuối cùng, ma trận thay đổi theo từng tầng vì phụ thuộc vào $\Z^{(l)}$ và $\bul$, trong khi LightGCN dùng một ma trận cố định cho mọi tầng.
+
+\section{Hàm kích hoạt thông dải và ngưỡng học được}
+\label{section:3.4}
+
+\subsection{Hàm kích hoạt thông dải}
+\label{section:3.4.1}
+Hàm kích hoạt của TopKGAT có thể viết dưới hai dạng tương đương:
+\begin{equation}
+  \omega(x)=\frac{4}{(1+e^{-x})(1+e^{x})}=1-\tanh^2\!\Big(\frac{x}{2}\Big).
+  \label{eq:omega}
+\end{equation}
+Dạng thứ hai cho thấy ngay các tính chất chính: hàm đối xứng qua 0, đạt cực đại bằng 1 tại $x=0$ và giảm dần về 0 ở hai phía. Hàm còn bằng một nửa cực đại tại $|x|\approx1{,}76$ và còn 0,1 tại $|x|\approx3{,}64$. Bài báo gọi đây là hàm \textit{thông dải} (band-pass), vì chỉ những item có điểm nằm trong một dải quanh ngưỡng mới nhận trọng số lớn. Hình~\ref{fig:omega} so sánh hàm này với hai lựa chọn của các mô hình trước.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[baocao, width=0.78\textwidth, height=5.6cm, xmin=-6, xmax=6, ymin=0, ymax=1.7,
+    xtick={-6,-4,-2,0,2,4,6}, ytick={0,0.5,1,1.5}, xlabel={$x=s_{ui}-\bul$}, ylabel={Trọng số}, ymajorgrids,
+    legend pos=north west, legend cell align=left]
+  \addplot[cxanh, very thick, domain=-6:6, samples=100] {4/((1+exp(-x))*(1+exp(x)))};
+  \addplot[ccam, thick, dashed, domain=-6:6] {1};
+  \addplot[black!65, thick, dash dot] coordinates {(-6,0) (0,0) (1.7,1.7)};
+  \legend{TopKGAT: $\omega=4\sigma'$, LightGCN: $\omega=1$, NGAT4Rec: ReLU}
+\end{axis}
+\end{tikzpicture}
+\caption{So sánh hàm trọng số của TopKGAT, LightGCN và NGAT4Rec}
+\label{fig:omega}
+\end{figure}
+
+Lập luận của bài báo dựa trên vai trò của từng nhóm item đối với Precision@K. Item có điểm cao hơn hẳn ngưỡng đã chắc chắn ở trong danh sách, còn item có điểm thấp hơn hẳn gần như không thể vào danh sách; thay đổi nhỏ ở hai nhóm này không làm độ đo thay đổi. Ngược lại, item ở gần ngưỡng chỉ cần thay đổi nhỏ là vào hoặc ra khỏi danh sách, nên được ưu tiên. Hàm ReLU trên Hình~\ref{fig:omega} làm điều ngược lại, tức dồn trọng số cho item đã có điểm cao.
+
+Bảng~\ref{tab:weights} minh hoạ sự khác nhau này bằng ba láng giềng giả định của một người dùng: một item điểm cao, một item đúng tại ngưỡng và một item điểm thấp. Ở trường hợp thứ nhất, điểm là tích vô hướng nên trải rộng. Softmax dồn 88\pct{} trọng số cho item điểm cao, ReLU loại hẳn item điểm thấp, còn $\omega$ ưu tiên item ở ngưỡng.
+
+\begin{table}[H]
+\centering
+\caption[Trọng số của ba láng giềng theo từng hàm]{Trọng số của ba láng giềng theo từng hàm, trước khi chia cho $\sqd$ (điểm số giả định)}
+\label{tab:weights}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l*{6}{>{\centering\arraybackslash}p{1.25cm}}@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{Tích vô hướng}, $\bul=1$} & \multicolumn{3}{c}{\textbf{Cosine}, $\bul=0{,}4$} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+\textbf{Điểm} $s_{ui}$ & 3 & 1 & $-$2 & 0,9 & 0,4 & $-$0,2 \\
+\midrule
+LightGCN (hằng số 1) & 1 & 1 & 1 & 1 & 1 & 1 \\
+NGAT4Rec (ReLU) & 3 & 1 & 0 & 0,90 & 0,40 & 0 \\
+GAT (softmax) & 0,88 & 0,12 & 0,01 & 0,52 & 0,31 & 0,17 \\
+TopKGAT ($\omega$) & 0,42 & 1 & 0,18 & 0,94 & 1 & 0,92 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trường hợp thứ hai của bảng dùng cosine như trong mã nguồn. Ba trọng số của $\omega$ khi đó gần bằng nhau, từ 0,92 đến 1, tức gần với LightGCN hơn là với hình chuông trong lập luận trên. Mức độ chọn lọc của hàm thông dải vì vậy phụ thuộc mạnh vào thang đo của điểm số.
+
+\subsection{Ngưỡng Top-K học được}
+\label{section:3.4.2}
+Ngưỡng $\beta_u^K$ trong~\eqref{eq:quantile} có thể tính chính xác bằng cách sắp xếp, nhưng việc này tốn $O(nm\log m)$ ở mỗi epoch và không lan truyền gradient được. TopKGAT vì vậy xem $\bul$ là tham số, học cùng với các vector biểu diễn. Cách làm này bổ sung $n\times L$ tham số, đồng thời cho phép mỗi người dùng có ngưỡng riêng và mỗi tầng tập trung vào một vùng khác nhau của danh sách.
+
+Ngưỡng được học nhờ gradient của hàm mất mát truyền ngược qua trọng số chú ý. Từ~\eqref{eq:omega}, đạo hàm của trọng số theo ngưỡng là
+\begin{equation}
+  \frac{\partial\,\omega(s_{ui}-\bul)}{\partial\bul}=\omega(s_{ui}-\bul)\tanh\!\Big(\frac{s_{ui}-\bul}{2}\Big).
+  \label{eq:gradbeta}
+\end{equation}
+Dấu của biểu thức này là dấu của $s_{ui}-\bul$. Tăng ngưỡng sẽ tăng trọng số của các item nằm trên ngưỡng và giảm trọng số của các item nằm dưới; giảm ngưỡng có tác dụng ngược lại. Trong quá trình huấn luyện, mô hình dịch chuyển $\bul$ về phía những láng giềng mà việc tăng trọng số giúp giảm hàm mất mát.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[baocao, width=0.74\textwidth, height=5.4cm, xmin=-1, xmax=1, ymin=0, ymax=1.08,
+    xtick={-1,-0.5,0,0.5,1}, ytick={0,0.25,0.5,0.75,1}, xlabel={Độ tương đồng cosine $s_{ui}$}, ylabel={Trọng số $\omega(s_{ui}-\bul)$}, ymajorgrids, clip=false]
+  \addplot[ccam, very thick, dashed, domain=-1:1, samples=60] {4/((1+exp(-(x+0.9)))*(1+exp(x+0.9)))};
+  \addplot[black!60, very thick, dash dot, domain=-1:1, samples=60] {4/((1+exp(-x))*(1+exp(x)))};
+  \addplot[cxanh, very thick, domain=-1:1, samples=60] {4/((1+exp(-(x-0.9)))*(1+exp(x-0.9)))};
+  \node[font=\footnotesize, anchor=west] at (axis cs:1.02,0.998) {$\bul=0{,}9$};
+  \node[font=\footnotesize, anchor=west] at (axis cs:1.02,0.786) {$\bul=0$};
+  \node[font=\footnotesize, anchor=west] at (axis cs:1.02,0.453) {$\bul=-0{,}9$};
+\end{axis}
+\end{tikzpicture}
+\caption{Trọng số chú ý theo độ tương đồng cosine với ba giá trị ngưỡng}
+\label{fig:beta}
+\end{figure}
+
+Khi độ tương đồng là cosine, tức $s_{ui}\in[-1,1]$, ngưỡng không chỉ dời tâm mà còn quyết định hình dạng của hàm trọng số. Hình~\ref{fig:beta} cho thấy với $\bul$ gần 1, trọng số tăng theo độ tương đồng, giống các cơ chế chú ý đơn điệu. Với $\bul$ gần $-1$, trọng số giảm theo độ tương đồng. Chỉ khi ngưỡng ở khoảng giữa, hàm mới có dạng chuông. Nhờ ngưỡng học được, mỗi người dùng có thể nhận một kiểu chú ý khác nhau tại mỗi tầng.
+
+Sau khi huấn luyện, có thể tìm thứ hạng của $\bul$ trong dãy điểm $\{s_{ui}^{(l)}\}_{i\in\I}$ để biết tầng $l$ đang ngầm tối ưu cho giá trị $K$ nào. Phân tích này được trình bày ở mục~\ref{section:4.5}.
+
+\subsection{Quan hệ với các mô hình khác}
+Công thức~\eqref{eq:layer} bao gồm một số mô hình đã có như trường hợp riêng, được tóm tắt trong Bảng~\ref{tab:special}. Khi thay $\omega$ bằng hằng số 1, phép lan truyền trở thành phép lan truyền của LightGCN trong~\eqref{eq:lightgcn}. Khi thay bằng ReLU và đặt ngưỡng bằng 0, ta được NGAT4Rec. GAT không phải trường hợp riêng, vì softmax chuẩn hoá trọng số theo tổng của các láng giềng chứ không theo bậc.
+
+\begin{table}[H]
+\centering
+\caption{Quan hệ giữa TopKGAT và các mô hình đồ thị khác}
+\label{tab:special}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Mô hình} & \textbf{Hàm trọng số} & \textbf{Ngưỡng} & \textbf{Tính đơn điệu} \\
+\midrule
+LightGCN & Hằng số 1 & Không có tác dụng & Không đổi \\
+NGAT4Rec & ReLU & 0 & Tăng \\
+GAT & Softmax & Không có & Tăng \\
+TopKGAT & $4\sigma'$ & $\bul$, học được & Tăng rồi giảm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mối quan hệ với LightGCN là cơ sở cho thử nghiệm ở mục~\ref{section:5.2}: nếu hàm dạng chuông thực sự quan trọng, việc thay nó bằng hằng số phải làm hiệu năng giảm rõ rệt. Cần lưu ý rằng ngay cả khi $\omega=1$, hai mô hình vẫn khác nhau ở đầu ra: LightGCN lấy trung bình biểu diễn của mọi tầng, còn mã nguồn TopKGAT chỉ dùng tầng cuối $\Z^{(L)}$.
+
+So với Rankformer, hai mô hình có chung ý tưởng suy ra tầng mạng từ gradient, nhưng khác ở hàm mục tiêu. Mục tiêu của Rankformer so sánh từng cặp item đã và chưa tương tác, nên gradient chứa cả những item không kề với người dùng và dẫn đến cơ chế chú ý toàn cục. Mục tiêu~\eqref{eq:objective} chỉ so sánh item với ngưỡng. Ngưỡng đóng vai trò đại diện cho toàn bộ các item còn lại, nhờ đó phép lan truyền chỉ cần đến các cạnh có thật.
+
+\section{Huấn luyện và độ phức tạp}
+\label{section:3.5}
+
+\subsection{Tham số và hàm mất mát}
+Tham số của mô hình chỉ gồm vector biểu diễn ban đầu $\Z^{(0)}$ và ma trận ngưỡng $\Theta\in\mathbb{R}^{n\times L}$, không có ma trận trọng số nào khác. Các vector ở tầng $1$ đến $L$ đều được tính từ hai nhóm tham số này theo~\eqref{eq:layer}.
+
+Mô hình được huấn luyện bằng BPR trên đầu ra của tầng cuối, cộng điều chuẩn L2 trên vector ban đầu:
+\begin{equation}
+\begin{aligned}
+  \mathcal{L}=\frac{1}{|\D|}\sum_{(u,i)\in\D}\Big[&-\log\sigma\big(s_{ui}^{(L)}-s_{uj}^{(L)}\big)\\
+  &+\frac{\lambda_{reg}}{2}\Big(\|\z_u^{(0)}\|_2^2+\|\z_i^{(0)}\|_2^2+\|\z_j^{(0)}\|_2^2\Big)\Big],
+\end{aligned}
+  \label{eq:loss}
+\end{equation}
+trong đó $s_{ui}^{(L)}=\z_u^{(L)\top}\z_i^{(L)}$ và $j\notin\Nu$ là mẫu âm của cạnh $(u,i)$. Độ tương đồng cosine chỉ được dùng để tính trọng số chú ý bên trong các tầng; điểm số ở đầu ra vẫn là tích vô hướng.
+
+Như vậy, mô hình có hai mục tiêu ở hai mức khác nhau. Hàm $\J$ quyết định \textit{dạng} của phép lan truyền nhưng không được tính ra ở bất kỳ bước nào khi huấn luyện. Hàm $\mathcal{L}$ mới là đại lượng được tối ưu để tìm $\Z^{(0)}$ và $\Theta$. Vì BPR không ưu tiên các vị trí đầu, tính chất hướng Top-K của mô hình, nếu có, phải đến từ kiến trúc.
+
+\subsection{Quy trình huấn luyện và dự đoán}
+Thuật toán~\ref{alg:train} tóm tắt quá trình huấn luyện theo mã nguồn của tác giả. Bộ tối ưu là AdamW~\cite{loshchilov2019adamw}; mỗi epoch chỉ thực hiện một bước cập nhật trên toàn bộ cạnh của tập huấn luyện, với mẫu âm được lấy lại từ đầu.
+
+\begin{algorithm}[H]
+\small
+\caption{Huấn luyện TopKGAT}
+\label{alg:train}
+\KwIn{Tập tương tác huấn luyện $\D$, số tầng $L$, tốc độ học $\eta$, hệ số điều chuẩn $\lambda_{reg}$}
+\KwOut{Vector biểu diễn cuối $\Z^{(L)}$ tại epoch có NDCG@20 tốt nhất trên tập validation}
+Khởi tạo $\Z^{(0)}\sim\mathcal{N}(0;\,0{,}1^2)$ và $\Theta\sim\mathcal{N}(0;\,1)$\;
+\For{epoch $=1,2,\dots,2000$}{
+  \For{$l=0,1,\dots,L-1$}{
+    $\bul\leftarrow\tanh(\Theta_{u,l})$ với mọi $u\in\U$\;
+    $s_{ui}\leftarrow\cos\big(\z_u^{(l)},\z_i^{(l)}\big)$ với mọi $(u,i)\in\D$\;
+    $\alpha_{ui}\leftarrow\omega\big(s_{ui}-\bul\big)/\sqd$ với mọi $(u,i)\in\D$\;
+    $\z_u^{(l+1)}\leftarrow\sum_{i\in\Nu}\alpha_{ui}\z_i^{(l)}$;\quad $\z_i^{(l+1)}\leftarrow\sum_{u\in\Ni}\alpha_{ui}\z_u^{(l)}$\;
+  }
+  Lấy một mẫu âm $j\notin\Nu$ cho mỗi cạnh $(u,i)\in\D$\;
+  Tính $\mathcal{L}_{\mathrm{BPR}}$ trên $\Z^{(L)}$, cộng điều chuẩn L2 với hệ số $\lambda_{reg}$ trên $\Z^{(0)}$\;
+  Cập nhật $\Z^{(0)}$ và $\Theta$ bằng AdamW\;
+  \If{epoch chia hết cho 20}{
+    Đánh giá trên tập validation; dừng nếu NDCG@20 không tăng sau 10 lần đánh giá liên tiếp\;
+  }
+}
+\end{algorithm}
+
+Trong mỗi tầng, dòng 4 đến dòng 6 tính trọng số cho từng cạnh, dòng 7 tổng hợp theo cả hai chiều. Gradient của hàm mất mát truyền ngược qua toàn bộ $L$ tầng, kể cả qua các trọng số $\alpha_{ui}$, nên $\Theta$ được cập nhật dù không xuất hiện trực tiếp trong~\eqref{eq:loss}.
+
+Khi dự đoán, mô hình tính điểm $\z_u^{(L)\top}\z_i^{(L)}$ với mọi item, loại các item thuộc tập huấn luyện của người dùng, rồi lấy $K$ item có điểm cao nhất. Bước này không dùng đến ngưỡng $\bul$, vì ngưỡng chỉ tham gia vào việc tính $\Z^{(L)}$.
+
+\subsection{Độ phức tạp}
+Trên mỗi cạnh, một tầng cần tính một tích vô hướng $d$ chiều, một giá trị $\omega$ và hai phép cộng vector. Chi phí lan truyền vì vậy là $O(L|\D|d)$, tuyến tính theo số tương tác và cùng bậc với LightGCN. Để so sánh, tính chú ý chính xác giữa mọi cặp người dùng và item tốn $O(Lnmd)$; trên Gowalla, số cặp này là khoảng 6,6 tỉ, trong khi số tương tác chỉ là 1,75 triệu.
+
+Số tham số của mô hình là $(n+m)d+nL$. Bảng~\ref{tab:params} cho thấy phần ngưỡng chỉ thêm từ 1,5\pct{} đến 4,0\pct{} so với phần vector biểu diễn, nên cơ chế chú ý của TopKGAT gần như không làm tăng kích thước mô hình.
+
+\begin{table}[H]
+\centering
+\caption{Số tham số của TopKGAT trên từng bộ dữ liệu với $d=64$}
+\label{tab:params}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrrcrrr@{}}
+\toprule
+\textbf{Dữ liệu} & $n$ & $m$ & $L$ & $(n+m)d$ & $nL$ & \textbf{Tỉ lệ} \\
+\midrule
+Ali-Display & 17.730 & 10.036 & 4 & 1.777.024 & 70.920 & 4,0\pct \\
+Epinions & 17.893 & 17.659 & 4 & 2.275.328 & 71.572 & 3,1\pct \\
+Food & 14.382 & 31.288 & 4 & 2.922.880 & 57.528 & 2,0\pct \\
+Gowalla & 55.833 & 118.744 & 3 & 11.172.928 & 167.499 & 1,5\pct \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Đối chiếu suy diễn với mã nguồn}
+\label{section:3.6}
+Việc đọc mã nguồn do tác giả công bố cho thấy năm điểm khác với suy diễn ở mục~\ref{section:3.3} hoặc với mô tả trong bài báo. Các điểm này không làm mất hiệu lực của mô hình, nhưng ảnh hưởng đến cách diễn giải kết quả. Bảng~\ref{tab:diff} tóm tắt, phần sau phân tích từng điểm.
+
+\begin{table}[H]
+\centering
+\caption{Các điểm khác nhau giữa suy diễn, bài báo và mã nguồn}
+\label{tab:diff}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Suy diễn hoặc bài báo} & \textbf{Mã nguồn} & \textbf{Hệ quả} \\
+\midrule
+Độ tương đồng & Tích vô hướng & Cosine & Lan truyền chỉ xấp xỉ gradient \\
+Ngưỡng & Số thực bất kỳ & $\tanh(\Theta)\in(-1,1)$ & $\omega$ chỉ từ 0,42 đến 1 \\
+Độ dài bước & Đủ nhỏ & $\tau=\lambda=1$ & Không bảo đảm $\J$ tăng qua tầng \\
+Giá trị $K$ & Quyết định ngưỡng & Chỉ dùng khi đánh giá & Mục tiêu Top-K gián tiếp \\
+Recall và bộ tối ưu & Mẫu số $|\Tu|$; Adam & $\min(|\Tu|,K)$; AdamW & Không ảnh hưởng so sánh nội bộ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thứ nhất, độ tương đồng được tính bằng cosine thay vì tích vô hướng. Bài báo có nêu việc chuẩn hoá này nhằm ổn định huấn luyện. Tuy nhiên, khi $s_{ui}=\cos(\z_u,\z_i)$, đạo hàm đúng là
+\begin{equation}
+  \frac{\partial\cos(\z_u,\z_i)}{\partial\z_u}=\frac{1}{\|\z_u\|}\left(\frac{\z_i}{\|\z_i\|}-\cos(\z_u,\z_i)\frac{\z_u}{\|\z_u\|}\right),
+  \label{eq:cosgrad}
+\end{equation}
+trong khi mã nguồn vẫn tổng hợp trực tiếp $\z_i$. Đạo hàm đúng luôn vuông góc với $\z_u$, vì cosine không phụ thuộc vào độ dài vector; mã nguồn bỏ qua phần hiệu chỉnh này nên còn làm thay đổi độ dài của $\z_u$. Phép lan truyền thực tế vì vậy chỉ xấp xỉ, chứ không trùng với bước tăng gradient của hàm mục tiêu.
+
+Thứ hai, ngưỡng được tính bằng $\bul=\tanh(\Theta_{u,l})\in(-1,1)$ để cùng thang với cosine. Hệ quả là $s_{ui}-\bul$ luôn nằm trong khoảng $(-2,2)$, nơi hàm $\omega$ chỉ thay đổi từ 0,42 đến 1. Hàm dạng chuông trong thực tế phẳng hơn nhiều so với Hình~\ref{fig:omega}. Phép làm trơn cũng thô hơn: theo~\eqref{eq:smootherr}, khi $|x|<2$ sai số so với hàm chỉ thị luôn lớn hơn 0,11. Mục~\ref{section:5.2} phân tích kỹ hệ quả này.
+
+Thứ ba, việc chọn $\tau=\lambda=1$ loại bỏ hoàn toàn vector của tầng trước. Theo~\eqref{eq:taylor}, bước tăng gradient chỉ bảo đảm làm tăng hàm mục tiêu khi độ dài bước đủ nhỏ; với lựa chọn này, không có bảo đảm lý thuyết rằng Precision@K tăng qua từng tầng.
+
+Thứ tư, giá trị $K$ không xuất hiện ở bất kỳ đâu trong kiến trúc hay hàm mất mát, mà chỉ được dùng khi đánh giá. Ngưỡng $\bul$ được học tự do và không bị ràng buộc với điểm của item đứng thứ $K$, nên mục tiêu Top-K chỉ được thể hiện một cách gián tiếp.
+
+Thứ năm, Recall@K trong mã nguồn dùng mẫu số $\min(|\Tu|,K)$ thay vì $|\Tu|$ như~\eqref{eq:precision}, và bộ tối ưu là AdamW trong khi bài báo ghi Adam. Hai điểm này không ảnh hưởng đến so sánh giữa các lần chạy trong báo cáo, vì mọi lần chạy đều dùng chung một mã nguồn.
+
+Như vậy, chương này đã trình bày cách TopKGAT đi từ Precision@K đến một mạng chú ý đồ thị có hàm kích hoạt dạng chuông và ngưỡng học được, đồng thời chỉ ra những chỗ cài đặt khác với lý thuyết. Chương~\ref{chapter:Experiment} đánh giá hiệu quả của mô hình bằng thực nghiệm.
+
+\end{document}

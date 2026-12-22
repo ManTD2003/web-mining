@@ -1,0 +1,23 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+\begin{center}
+    \Large{\textbf{TÓM TẮT NỘI DUNG BÁO CÁO}}\\
+\end{center}
+\vspace{0.5cm}
+Hệ gợi ý chỉ hiển thị cho mỗi người dùng một danh sách ngắn gồm $K$ sản phẩm, nên chất lượng thường được đo bằng các độ đo Top-K như Precision@K hay NDCG@K. Tuy nhiên, phần lớn kiến trúc mạng đồ thị cho gợi ý, chẳng hạn LightGCN hay GAT, được thiết kế theo nguyên tắc làm trơn biểu diễn trên đồ thị chứ không xuất phát từ các độ đo này. Rankformer đã đưa mục tiêu xếp hạng vào kiến trúc, nhưng mục tiêu đó tính trên toàn bộ danh sách thay vì $K$ vị trí đầu.
+
+Báo cáo nghiên cứu TopKGAT (WWW 2026), một mô hình thu hẹp khoảng cách trên bằng cách làm trơn Precision@K rồi coi mỗi bước tăng gradient của độ đo này là một tầng mạng chú ý đồ thị. Hướng tiếp cận này được chọn vì mọi thành phần của kiến trúc đều có nguồn gốc toán học rõ ràng, do đó có thể kiểm chứng từng phần. Báo cáo trình bày lại đầy đủ quá trình suy diễn, đối chiếu công thức với mã nguồn, chạy lại mô hình trên bốn bộ dữ liệu và thực hiện ba nhóm thử nghiệm mà bài báo chưa có: thay đổi hạt giống ngẫu nhiên, thay đổi hình dạng hàm kích hoạt và thay hàm mất mát.
+
+Kết quả cho thấy số liệu công bố tái lập được với hạt giống mặc định. Trên Ali-Display, Epinions và Gowalla, cả 5 lần chạy đều vượt phương pháp cơ sở tốt nhất; trên Food chỉ 1 trong 5 lần vượt. Khi thay hàm kích hoạt dạng chuông bằng hằng số, NDCG@20 thay đổi từ $-$0,2\pct{} đến $+$3,8\pct, tức không kém đi đáng kể. Vì vậy, các thử nghiệm chưa cung cấp bằng chứng rằng hàm kích hoạt này là nguồn gốc của mức cải thiện. Báo cáo cũng chỉ ra hai điểm cần lưu ý trong dữ liệu công bố và đề xuất các bước kiểm chứng tiếp theo.
+
+\noindent\textbf{Từ khoá:} hệ gợi ý, gợi ý Top-K, mạng chú ý đồ thị, Precision@K, tái lập thực nghiệm.
+
+\begin{flushright}
+Học viên thực hiện\\
+\begin{tabular}{@{}c@{}}
+\textit{(Ký và ghi rõ họ tên)}
+\end{tabular}
+\end{flushright}
+
+\end{document}

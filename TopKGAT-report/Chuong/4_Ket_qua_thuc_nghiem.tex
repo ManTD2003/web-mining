@@ -1,0 +1,184 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+Chương~\ref{chapter:Methodology} đã trình bày cơ sở của TopKGAT. Chương này đánh giá mô hình bằng thực nghiệm. Mục~\ref{section:4.1} mô tả thiết lập. Các mục từ~\ref{section:4.2} đến~\ref{section:4.5} tổng hợp và nhận xét kết quả của bài báo theo bốn câu hỏi nghiên cứu: so sánh với phương pháp khác (RQ1), vai trò từng thành phần (RQ2), ảnh hưởng của số tầng (RQ3) và ý nghĩa của ngưỡng (RQ4). Mục~\ref{section:4.6} báo cáo kết quả tự chạy lại.
+
+\section{Thiết lập thực nghiệm}
+\label{section:4.1}
+
+\subsection{Dữ liệu}
+Thực nghiệm dùng bốn bộ dữ liệu công khai thuộc bốn lĩnh vực khác nhau. Ali-Display ghi lượt nhấp quảng cáo trên Taobao, Epinions~\cite{cai2017spmc} chứa đánh giá sản phẩm, Food~\cite{majumder2019food} chứa đánh giá công thức nấu ăn, và Gowalla~\cite{cho2011gowalla} ghi lượt check-in tại các địa điểm. Mỗi bộ được chia ngẫu nhiên thành tập huấn luyện, validation và kiểm tra theo tỉ lệ 7:1:2.
+
+\begin{table}[H]
+\centering
+\caption{Thống kê bốn bộ dữ liệu}
+\label{tab:data}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Dữ liệu} & \textbf{Người dùng} & \textbf{Item} & \textbf{Tương tác} & \textbf{Mật độ} & \textbf{TB/người dùng} \\
+\midrule
+Ali-Display & 17.730 & 10.036  & 173.111   & 0,097\pct & 9,8 \\
+Epinions    & 17.893 & 17.659  & 301.378   & 0,095\pct & 16,8 \\
+Food        & 14.382 & 31.288  & 456.925   & 0,102\pct & 31,8 \\
+Gowalla     & 55.833 & 118.744 & 1.753.362 & 0,026\pct & 31,4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:data} cho thấy cả bốn bộ đều rất thưa, với mật độ không quá khoảng 0,1\pct. Gowalla có số tương tác gấp gần 4 lần bộ lớn thứ hai và cũng là bộ thưa nhất. Số người dùng, item và tương tác lấy theo bài báo; mật độ và số tương tác trung bình được tính từ ba cột này.
+
+\subsection{Độ đo và phương pháp so sánh}
+Hiệu năng được đo bằng NDCG@20 và Recall@20, trong đó NDCG@20 trên tập validation cũng là tiêu chí chọn mô hình. Khi đánh giá, điểm được tính trên toàn bộ item và loại những item người dùng đã tương tác trong tập huấn luyện.
+
+Bài báo so sánh TopKGAT với tám phương pháp chia thành hai nhóm. Nhóm không dùng cơ chế chú ý gồm MF~\cite{koren2009mf}, LightGCN~\cite{he2020lightgcn}, LightGCN++~\cite{lee2024lightgcnpp} và ReducedGCN~\cite{kim2025reducedgcn}. Nhóm dùng cơ chế chú ý gồm GAT~\cite{velickovic2018gat}, NGAT4Rec~\cite{song2020ngat4rec}, MGFormer~\cite{chen2024mgformer} và Rankformer~\cite{chen2025rankformer}.
+
+\subsection{Cấu hình và môi trường}
+Bảng~\ref{tab:config} liệt kê cấu hình chạy lại, lấy theo hướng dẫn trong mã nguồn của tác giả. Các thiết lập chung gồm số chiều $d=64$, weight decay $10^{-4}$, tối đa 2000 epoch, đánh giá mỗi 20 epoch và dừng sớm sau 10 lần đánh giá không cải thiện.
+
+\begin{table}[H]
+\centering
+\caption{Cấu hình và thời gian chạy lại TopKGAT trên từng bộ dữ liệu}
+\label{tab:config}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcccr@{}}
+\toprule
+\textbf{Dữ liệu} & \textbf{Số tầng} $L$ & \textbf{Tốc độ học} & $\lambda_{reg}$ & \textbf{Thời gian (giây)} \\
+\midrule
+Ali-Display & 4 & $10^{-1}$ & $10^{-4}$ & 38 \\
+Epinions    & 4 & $10^{-1}$ & $10^{-4}$ & 63 \\
+Food        & 4 & $10^{-2}$ & 0 & 117 \\
+Gowalla     & 3 & $10^{-1}$ & 0 & 464 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Các lần chạy thực hiện trên máy có CPU Intel Core i9-10900K, RAM 125 GB và GPU NVIDIA GeForce RTX 3080 10 GB, với Python 3.9 và PyTorch 2.2.2. Thời gian trong Bảng~\ref{tab:config} là của một lần chạy với hạt giống mặc định, gồm cả đọc dữ liệu và đánh giá. Do giới hạn bộ nhớ GPU, Gowalla được chạy với kỹ thuật tính lại giá trị trung gian khi lan truyền ngược (gradient checkpointing); kỹ thuật này làm tăng thời gian chạy nhưng không thay đổi phép tính của mô hình.
+
+\section{So sánh với các phương pháp hiện có (RQ1)}
+\label{section:4.2}
+
+\begin{table}[H]
+\centering
+\caption[So sánh TopKGAT với các phương pháp cơ sở]{So sánh TopKGAT với các phương pháp cơ sở (nguồn: Bảng 2 trong~\cite{chen2026topkgat}). In đậm: tốt nhất; gạch chân: tốt nhì. N và R lần lượt là NDCG@20 và Recall@20.}
+\label{tab:rq1}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Ali-Display}} & \multicolumn{2}{c}{\textbf{Epinions}} & \multicolumn{2}{c}{\textbf{Food}} & \multicolumn{2}{c}{\textbf{Gowalla}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+\textbf{Phương pháp} & N & R & N & R & N & R & N & R \\
+\midrule
+MF          & 0,0606 & 0,1114 & 0,0518 & 0,0853 & 0,0186 & 0,0317 & 0,0935 & 0,1334 \\
+LightGCN    & 0,0640 & 0,1201 & 0,0530 & 0,0881 & 0,0301 & \underline{0,0499} & 0,1129 & 0,1594 \\
+LightGCN++  & 0,0571 & 0,1058 & \underline{0,0566} & 0,0915 & 0,0299 & 0,0479 & \underline{0,1175} & \underline{0,1642} \\
+ReducedGCN  & \underline{0,0654} & \underline{0,1216} & 0,0550 & \underline{0,0922} & \underline{0,0303} & 0,0490 & 0,1136 & 0,1600 \\
+\midrule
+GAT         & 0,0472 & 0,0881 & 0,0427 & 0,0727 & 0,0236 & 0,0390 & 0,0846 & 0,1246 \\
+NGAT4Rec    & 0,0631 & 0,1188 & 0,0540 & 0,0888 & 0,0290 & 0,0480 & 0,1078 & 0,1524 \\
+MGFormer    & 0,0649 & 0,1083 & 0,0542 & 0,0854 & 0,0260 & 0,0394 & 0,0973 & 0,1306 \\
+Rankformer  & 0,0652 & 0,1208 & 0,0554 & 0,0895 & 0,0247 & 0,0424 & 0,1093 & 0,1589 \\
+\midrule
+\textbf{TopKGAT} & \textbf{0,0689} & \textbf{0,1266} & \textbf{0,0592} & \textbf{0,0962} & \textbf{0,0312} & \textbf{0,0508} & \textbf{0,1189} & \textbf{0,1660} \\
+Cải thiện & 5,33\pct & 4,10\pct & 4,51\pct & 4,32\pct & 3,09\pct & 1,80\pct & 1,19\pct & 1,13\pct \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theo Bảng~\ref{tab:rq1}, TopKGAT đạt kết quả tốt nhất ở cả tám cột. Mức cải thiện trung bình so với phương pháp tốt nhì là 3,53\pct{} với NDCG@20 và 2,84\pct{} với Recall@20; bài báo ghi nhận các cải thiện có ý nghĩa thống kê với $p<0{,}05$. Mức cải thiện nhỏ nhất xuất hiện trên Gowalla, bộ dữ liệu lớn nhất.
+
+Hai nhận xét khác cũng đáng chú ý. GAT nguyên bản kém MF ở ba trong bốn bộ dữ liệu, cho thấy cơ chế chú ý không tự động có lợi cho hệ gợi ý. Các mô hình có phạm vi chú ý toàn cục cũng không vượt trội một cách nhất quán: MGFormer và Rankformer kém LightGCN trên Food và Gowalla. Phương pháp tốt nhì ở mọi cột đều thuộc nhóm không dùng cơ chế chú ý.
+
+\section{Vai trò của từng thành phần (RQ2)}
+\label{section:4.3}
+Bài báo thay lần lượt hai thành phần của TopKGAT bằng thành phần tương ứng của GAT: hàm $\omega$ được thay bằng softmax, còn ngưỡng $\beta$ được đặt bằng 0.
+
+\begin{table}[H]
+\centering
+\caption{NDCG@20 khi thay từng thành phần của TopKGAT (nguồn: Bảng 3 trong~\cite{chen2026topkgat})}
+\label{tab:rq2}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Hàm trọng số} & \textbf{Ngưỡng} & \textbf{Ali-Display} & \textbf{Epinions} & \textbf{Food} & \textbf{Gowalla} \\
+\midrule
+Softmax & 0 & 0,0512 & 0,0313 & 0,0105 & 0,0648 \\
+Softmax & Học được & 0,0493 & 0,0291 & 0,0163 & 0,0593 \\
+$\omega=4\sigma'$ & 0 & 0,0664 & 0,0531 & 0,0304 & 0,1181 \\
+$\omega=4\sigma'$ & Học được & \textbf{0,0689} & \textbf{0,0592} & \textbf{0,0312} & \textbf{0,1189} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:rq2} cho thấy việc thay $\omega$ bằng softmax làm hiệu năng giảm mạnh; trên Gowalla, NDCG@20 giảm từ 0,1189 xuống 0,0593, tức khoảng một nửa. Ngưỡng học được chỉ có ích khi đi cùng $\omega$: khi đó NDCG@20 tăng từ 0,7\pct{} (Gowalla) đến 11,5\pct{} (Epinions). Khi dùng softmax, thêm ngưỡng lại làm kết quả giảm ở ba trong bốn bộ.
+
+Tuy nhiên, thử nghiệm này so sánh $\omega$ với softmax, một lựa chọn mà bài báo đã nhận định là không phù hợp cho hệ gợi ý. So sánh với hằng số, tức cách làm của LightGCN, chưa được thực hiện. Vì vậy Bảng~\ref{tab:rq2} chứng tỏ softmax gây hại, nhưng chưa chứng tỏ hàm dạng chuông có lợi. Mục~\ref{section:5.2} bổ sung thử nghiệm còn thiếu này.
+
+\section{Ảnh hưởng của số tầng (RQ3)}
+\label{section:4.4}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig2-layers.png}
+\caption{NDCG@20 theo số tầng $L$ (nguồn: Hình 2 trong~\cite{chen2026topkgat})}
+\label{fig:layers}
+\end{figure}
+
+Hình~\ref{fig:layers} cho thấy một xu hướng chung: hiệu năng tăng khi thêm tầng, đạt đỉnh rồi giảm. Gowalla đạt đỉnh ở $L=3$; Ali-Display và Food đạt đỉnh ở $L=4$; Epinions có kết quả gần như bằng nhau ở $L=3$ và $L=4$. Khi có ít tầng, mỗi nút chỉ nhận thông tin từ các láng giềng gần nên chưa khai thác được tín hiệu cộng tác bậc cao. Khi có quá nhiều tầng, hiện tượng làm trơn quá mức và nhiễu từ các nút ở xa làm hiệu năng giảm. Mức giảm ở $L=5$ rõ nhất trên Gowalla, từ khoảng 0,119 xuống khoảng 0,092.
+
+\section{Ý nghĩa của ngưỡng học được (RQ4)}
+\label{section:4.5}
+Để hiểu mô hình học được gì, bài báo tính thứ hạng trung bình của $\bul$ trong dãy điểm của các item. Thứ hạng này cho biết tầng $l$ đang tập trung vào vùng nào của danh sách.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{fig3-beta-degree-2x2.png}
+\caption[Thứ hạng trung bình của ngưỡng theo bậc của người dùng]{Thứ hạng trung bình của ngưỡng theo bậc của người dùng trên Ali-Display (nguồn: Hình 3 trong~\cite{chen2026topkgat}, sắp xếp lại thành hai hàng)}
+\label{fig:betadeg}
+\end{figure}
+
+Theo Hình~\ref{fig:betadeg}, ở hai tầng đầu, người dùng có nhiều tương tác thường có ngưỡng ở thứ hạng lớn hơn, tức tầng mạng xem xét phần danh sách dài hơn. Ở tầng 3 và 4, quan hệ này phức tạp hơn và không còn đơn điệu. Bài báo diễn giải rằng tầng nông tập trung vào các item đầu danh sách, còn tầng sâu xử lý vùng giữa danh sách.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{fig4-beta-epoch.png}
+\caption[Thứ hạng trung bình của ngưỡng trong quá trình huấn luyện]{Thứ hạng trung bình của ngưỡng trong quá trình huấn luyện trên Ali-Display, hai trục theo thang log (nguồn: Hình 4 trong~\cite{chen2026topkgat})}
+\label{fig:betaepoch}
+\end{figure}
+
+Hình~\ref{fig:betaepoch} cho thấy thứ hạng của ngưỡng ở mọi tầng đều giảm mạnh so với lúc bắt đầu, từ vài nghìn xuống khoảng 60 đến 200, nghĩa là mô hình dần chuyển sự tập trung về phần đầu danh sách. Dù vậy, hai hình chưa hoàn toàn nhất quán với nhau. Ở cuối quá trình huấn luyện trên Hình~\ref{fig:betaepoch}, tầng 1 có thứ hạng trung bình khoảng 130, cao hơn tầng 2 và tầng 3, trong khi trên Hình~\ref{fig:betadeg} tầng 1 có thứ hạng không quá 15. Bài báo không nêu cách lấy trung bình trong từng hình, nên nhận định ``tầng nông tập trung vào đầu danh sách'' cần được xem là gợi ý hơn là kết luận chắc chắn. Ngoài ra, các thứ hạng cuối đều lớn hơn nhiều so với $K=20$ dùng khi đánh giá.
+
+\section{Kết quả chạy lại với cấu hình gốc}
+\label{section:4.6}
+Bảng~\ref{tab:rerun} so sánh số liệu công bố với kết quả chạy lại bằng mã nguồn, cấu hình và hạt giống mặc định (12345) của tác giả.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả chạy lại với hạt giống mặc định so với bài báo}
+\label{tab:rerun}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{NDCG@20}} & \multicolumn{2}{c}{\textbf{Recall@20}} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Dữ liệu} & Bài báo & Chạy lại & Bài báo & Chạy lại & \textbf{Epoch tốt nhất} \\
+\midrule
+Ali-Display & 0,0689 & 0,0687 & 0,1266 & 0,1265 & 1220 \\
+Epinions    & 0,0592 & 0,0590 & 0,0962 & 0,0957 & 1480 \\
+Food        & 0,0312 & 0,0312 & 0,0508 & 0,0508 & 2000 \\
+Gowalla     & 0,1189 & 0,1189 & 0,1660 & 0,1663 & 1980 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sai khác lớn nhất chỉ là 0,0002 với NDCG@20 và 0,0005 với Recall@20, nên có thể kết luận số liệu công bố của TopKGAT tái lập được với hạt giống mặc định. Trên Food và Gowalla, epoch tốt nhất nằm sát giới hạn 2000, cho thấy mô hình có thể chưa hội tụ hoàn toàn khi quá trình huấn luyện kết thúc. Chi tiết này liên quan trực tiếp đến kết quả ở mục~\ref{section:5.1}.
+
+Tóm lại, theo số liệu công bố, TopKGAT vượt tám phương pháp so sánh trên cả bốn bộ dữ liệu, và kết quả này tái lập được với cấu hình gốc. Hai điểm còn bỏ ngỏ là độ ổn định khi đổi hạt giống và vai trò thực sự của hàm kích hoạt. Chương~\ref{chapter:SolutionAndContribution} trình bày các thử nghiệm nhằm làm rõ hai điểm này.
+
+\end{document}

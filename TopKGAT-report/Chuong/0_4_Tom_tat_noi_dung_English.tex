@@ -1,0 +1,16 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+\begin{center}
+    \Large{\textbf{ABSTRACT}}\\
+\end{center}
+\vspace{0.5cm}
+Recommender systems show each user a short list of $K$ items, so their quality is usually measured by Top-K metrics such as Precision@K and NDCG@K. Most graph-based architectures for recommendation, including LightGCN and GAT, are nevertheless designed to smooth representations over the graph rather than to improve these metrics. Rankformer does build a ranking objective into its architecture, but that objective covers the full ranking instead of the first $K$ positions.
+
+This report studies TopKGAT (WWW 2026), which addresses the gap by smoothing Precision@K and treating each gradient ascent step on the smoothed metric as one graph attention layer. This approach was chosen because every component of the architecture has an explicit mathematical origin and can therefore be tested separately. The report reconstructs the derivation in full, compares the formulas with the released code, reruns the model on four datasets, and adds three groups of experiments that are absent from the paper: varying the random seed, varying the shape of the activation function, and replacing the loss function.
+
+The published results are reproducible with the default seed. On Ali-Display, Epinions and Gowalla, all five runs outperform the best baseline; on Food, only one of five does. Replacing the bell-shaped activation with a constant changes NDCG@20 by between $-$0.2\% and $+$3.8\%, so performance does not degrade noticeably. The experiments therefore provide no evidence that this activation is the source of the reported improvement. The report also identifies two issues in the released data and proposes further verification steps.
+
+\noindent\textbf{Keywords:} recommender systems, Top-K recommendation, graph attention networks, Precision@K, reproducibility.
+
+\end{document}
