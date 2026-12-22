@@ -13,7 +13,7 @@
   bar=thin,
   titlepage=cover,
   sectionpage=panel,
-  numbering=fraction,
+  numbering=plain,
   progressbar=on,
   framebg=on,
   footermeta=on,
@@ -24,6 +24,8 @@
 ]{HUST}
 
 \input{hust-setup}
+%% Footer: chỉ giữ số trang (\relax = để trống tên tác giả, tên bài, ngày)
+\hustsetup{footerauthor={\relax}, footertitle={\relax}, footerdate={\relax}}
 
 \usepackage[backend=biber,style=numeric,sorting=none,maxcitenames=2,mincitenames=1]{biblatex}
 \addbibresource{refs.bib}
@@ -132,7 +134,7 @@
   \vskip-4pt
   \begin{tabular}{>{\bfseries\leavevmode\color{hustmain}}p{0.14\textwidth} >{\raggedright\arraybackslash}p{0.29\textwidth} >{\raggedright\arraybackslash}p{0.51\textwidth}}
     \toprule
-    \textbf{Mô hình} & \textbf{Cách lan truyền thông tin} & \textbf{Vấn đề khi dùng cho gợi ý Top-K} \\
+    \textbf{Mô hình} & \textbf{Cách lan truyền thông tin} & \textbf{Hạn chế / Hướng giải quyết} \\
     \midrule
     LightGCN\cite{he2020lightgcn} & Cộng trung bình láng giềng với trọng số cố định ($\omega=1$)
       & Làm mịn đồ thị (kéo các nút láng giềng giống nhau), mọi tương tác đều ngang hàng $\Rightarrow$ dễ \emph{over-smoothing}, không phân biệt được món nào quan trọng cho Top-K. \\
@@ -143,7 +145,7 @@
     \midrule
     \rowcolor{hustmain!10}
     TopKGAT {\normalfont\scriptsize(WWW'26)} & Đạo hàm từ mục tiêu Precision@K thành tầng GAT cục bộ
-      & \textbf{Hướng giải quyết:} chỉ lan truyền dọc các cạnh tương tác (nhẹ, mở rộng tốt) và tập trung đúng vùng ranh giới Top-K. \\
+      & Chỉ lan truyền dọc các cạnh tương tác (nhẹ, mở rộng tốt) và tập trung đúng vùng ranh giới Top-K. \\
     \bottomrule
   \end{tabular}
   \vskip 5pt
@@ -151,86 +153,597 @@
     Hầu hết GNN không được thiết kế hướng thẳng tới Top-K $\Rightarrow$ \textbf{cách mô hình học biểu diễn} lệch với \textbf{cách mô hình bị đánh giá}.\par}
 \end{frame}
 
+% \subsection{Ý tưởng \& đóng góp}
+% \begin{frame}{Ý tưởng cốt lõi: mỗi tầng là một bước \emph{gradient ascent} của Precision@K}{Thiết kế kiến trúc từ metric, thay vì chỉ từ hàm loss}
+%   \centering\small
+%   \resizebox{\textwidth}{!}{%
+%   \begin{tikzpicture}[
+%       box/.style={draw=hustmain, fill=hustmain!8, rounded corners=3pt, align=center,
+%                   minimum height=1.25cm, text width=3.1cm, font=\small},
+%       hl/.style={box, draw=HUSTOrange, fill=HUSTOrange!12},
+%       arr/.style={->, >=Stealth, thick, hustmain},
+%       lab/.style={font=\scriptsize, align=center, text width=2.1cm, text=HUSTGray!60!black}]
+%     \node[box] (a) at (0,0)    {Precision@K\\(rời rạc, không khả vi)};
+%     \node[box] (b) at (5.4,0)  {Precision@K khả vi\\$\J$};
+%     \node[box] (c) at (10.8,0) {Bước gradient ascent\\[2pt]$\Z\leftarrow\Z+\tau\,\nabla_{\Z}\J$};
+%     \node[hl]  (d) at (16.2,0) {\textbf{Tầng TopKGAT}\\(graph attention)};
+%     \draw[arr] (a) -- node[above, lab] {ngưỡng quantile + sigmoid} (b);
+%     \draw[arr] (b) -- node[above, lab] {lấy đạo hàm theo $\Z$} (c);
+%     \draw[arr] (c) -- node[above, lab] {mỗi bước = 1 tầng, xếp chồng $L$ tầng} (d);
+%   \end{tikzpicture}}
+%   \vskip 6pt
+%   \raggedright
+%   \begin{block}{Nói đơn giản}
+%     \small Thay vì thiết kế kiến trúc trước rồi \emph{hy vọng} nó tốt cho Top-K, tác giả viết ra mục tiêu Precision@K,
+%     tính xem embedding nên dịch theo hướng nào để mục tiêu tăng (gradient), rồi biến \textbf{chính bước cập nhật đó thành một tầng mạng}.
+%   \end{block}
+%   \vskip 2pt
+%   \textbf{Đóng góp của bài báo}\cite{chen2026topkgat}:
+%   \begin{itemize}\setlength{\itemsep}{2pt}
+%     \item Đưa \textbf{mục tiêu Top-K trực tiếp vào thiết kế kiến trúc} gợi ý, không chỉ vào hàm loss.
+%     \item Đề xuất \textbf{TopKGAT}: một graph attention network có hàm kích hoạt \emph{band-pass} $\omega(\cdot)$
+%           (ưu tiên item ở ranh giới Top-K) và ngưỡng học được $\bul$.
+%     \item Thực nghiệm trên 4 bộ dữ liệu thực: vượt các baseline mạnh nhất (cả GCN lẫn attention/transformer).
+%   \end{itemize}
+% \end{frame}
+
 \subsection{Ý tưởng \& đóng góp}
-\begin{frame}{Ý tưởng cốt lõi: mỗi tầng là một bước \emph{gradient ascent} của Precision@K}{Thiết kế kiến trúc từ metric, thay vì chỉ từ hàm loss}
+\begin{frame}{Ý tưởng cốt lõi: thiết kế từ độ đo Top-K}{Suy trực tiếp cấu trúc tầng mạng từ Precision@K}
   \centering\small
   \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
       box/.style={draw=hustmain, fill=hustmain!8, rounded corners=3pt, align=center,
-                  minimum height=1.25cm, text width=3.1cm, font=\small},
-      hl/.style={box, draw=HUSTOrange, fill=HUSTOrange!12},
+                  minimum height=1.15cm, text width=3.2cm, font=\small},
+      oldbox/.style={draw=HUSTGray!80, fill=HUSTGray!12, rounded corners=3pt, align=center,
+                     minimum height=1.05cm, text width=3.2cm, font=\small, text=black!80},
+      hl/.style={box, draw=HUSTOrange, fill=HUSTOrange!14, line width=0.9pt},
+      pill/.style={draw=HUSTOrange!85!black, fill=HUSTOrange!6, rounded corners=3pt,
+                   align=left, text width=4.0cm, font=\scriptsize, inner sep=4.5pt},
+      warn/.style={draw=red!65!black, fill=red!5, rounded corners=3pt,
+                   align=left, text width=4.0cm, font=\scriptsize, text=red!70!black, inner sep=4.5pt},
       arr/.style={->, >=Stealth, thick, hustmain},
-      lab/.style={font=\scriptsize, align=center, text width=2.1cm, text=HUSTGray!60!black}]
-    \node[box] (a) at (0,0)    {Precision@K\\(rời rạc, không khả vi)};
-    \node[box] (b) at (5.4,0)  {Precision@K khả vi\\$\J$};
-    \node[box] (c) at (10.8,0) {Bước gradient ascent\\[2pt]$\Z\leftarrow\Z+\tau\,\nabla_{\Z}\J$};
-    \node[hl]  (d) at (16.2,0) {\textbf{Tầng TopKGAT}\\(graph attention)};
-    \draw[arr] (a) -- node[above, lab] {ngưỡng quantile + sigmoid} (b);
-    \draw[arr] (b) -- node[above, lab] {lấy đạo hàm theo $\Z$} (c);
-    \draw[arr] (c) -- node[above, lab] {mỗi bước = 1 tầng, xếp chồng $L$ tầng} (d);
+      oldarr/.style={->, >=Stealth, thick, HUSTGray!85},
+      oarr/.style={->, >=Stealth, thick, HUSTOrange!90!black},
+      lab/.style={font=\scriptsize, align=center, text width=1.8cm, text=HUSTGray!60!black}]
+
+    % --- HÀNG 1: CÁCH CŨ ---
+    \node[font=\small\bfseries, text=HUSTGray!75!black, anchor=west] at (-2.4, 2.25) {Cách cũ:};
+    \node[oldbox] (o1) at (1.1, 2.25)  {Chọn GNN có sẵn\\(LightGCN / GAT)};
+    \node[oldbox] (o2) at (6.3, 2.25)  {Huấn luyện Loss\\(BPR / Cross-Entropy)};
+    \node[oldbox] (o3) at (11.5, 2.25) {Đánh giá Top-K\\(Pre@K, NDCG@K)};
+    \node[warn, anchor=west] (ow) at (14.0, 2.25)
+      {\textbf{$\times$ Lệch pha:} kiến trúc chỉ làm mịn đồ thị, không nhắm vào biên Top-K};
+
+    \draw[oldarr] (o1) -- (o2);
+    \draw[oldarr] (o2) -- (o3);
+    \draw[oldarr, dashed] (o3.east) -- (ow.west);
+
+    % Đường ngăn cách giữa 2 luồng
+    \draw[dashed, HUSTGray!45] (-2.4, 1.25) -- (18.2, 1.25);
+
+    % --- HÀNG 2: CÁCH CỦA TOPKGAT ---
+    \node[font=\small\bfseries, text=hustmain, anchor=west] at (-2.4, 0.0) {TopKGAT:};
+    \node[box] (a) at (1.1, 0.0)  {\textbf{Mục tiêu Precision@K}\\(làm mượt bằng $\beta, \sigma$)};
+    \node[box] (b) at (6.3, 0.0)  {\textbf{Đạo hàm theo $\Z$}\\[1pt]$\Z\leftarrow\Z+\tau\,\nabla_{\Z}\J$};
+    \node[hl]  (c) at (11.5, 0.0) {\textbf{Tầng TopKGAT}\\(graph attention)};
+
+    \node[pill, anchor=west] (p1) at (14.0,  0.52)
+      {\textbf{1. Hàm hình chuông $\omega(\cdot)$}\\ưu tiên item ở sát biên Top-K};
+    \node[pill, anchor=west] (p2) at (14.0, -0.52)
+      {\textbf{2. Ngưỡng học được $\bul$}\\riêng cho từng user \& tầng};
+
+    \draw[arr]  (a) -- node[above, lab] {khả vi hóa} (b);
+    \draw[arr]  (b) -- node[above, lab] {1 bước\\= 1 tầng} (c);
+    \draw[oarr] (c.east) -- (p1.west);
+    \draw[oarr] (c.east) -- (p2.west);
   \end{tikzpicture}}
-  \vskip 6pt
+
+  \vskip 8pt
   \raggedright
-  \begin{block}{Nói đơn giản}
-    \small Thay vì thiết kế kiến trúc trước rồi \emph{hy vọng} nó tốt cho Top-K, tác giả viết ra mục tiêu Precision@K,
-    tính xem embedding nên dịch theo hướng nào để mục tiêu tăng (gradient), rồi biến \textbf{chính bước cập nhật đó thành một tầng mạng}.
-  \end{block}
-  \vskip 2pt
-  \textbf{Đóng góp của bài báo}\cite{chen2026topkgat}:
-  \begin{itemize}\setlength{\itemsep}{2pt}
-    \item Đưa \textbf{mục tiêu Top-K trực tiếp vào thiết kế kiến trúc} gợi ý, không chỉ vào hàm loss.
-    \item Đề xuất \textbf{TopKGAT}: một graph attention network có hàm kích hoạt \emph{band-pass} $\omega(\cdot)$
-          (ưu tiên item ở ranh giới Top-K) và ngưỡng học được $\bul$.
-    \item Thực nghiệm trên 4 bộ dữ liệu thực: vượt các baseline mạnh nhất (cả GCN lẫn attention/transformer).
-  \end{itemize}
+  \textbf{Đóng góp chính của bài báo}\cite{chen2026topkgat}:
+  \vskip 4pt
+
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \begin{block}{\footnotesize 1. Thiết kế từ độ đo}
+        \footnotesize Đưa mục tiêu Top-K trực tiếp vào \textbf{cấu trúc từng tầng}, thay vì chỉ nằm ở hàm loss bên ngoài.
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{\footnotesize 2. Kiến trúc TopKGAT}
+        \footnotesize Tự sinh ra \textbf{bộ lọc \emph{band-pass} $\omega(\cdot)$} và \textbf{ngưỡng $\bul$}, tập trung đúng vùng tranh chấp Top-K.
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{\footnotesize 3. Hiệu quả thực nghiệm}
+        % \footnotesize Đứng \textbf{\#1 trên 4 tập dữ liệu thực}, tăng trung bình \textbf{+3.53\% NDCG@20} và \textbf{+2.84\% Recall@20}.
+        \footnotesize Thực nghiệm trên 4 bộ dữ liệu thực: vượt các baseline mạnh nhất (cả GCN lẫn attention/transformer).
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 %% =====================================================================
 \section[Phương pháp]{Phương pháp TopKGAT}
 %% =====================================================================
 
+% \subsection{Làm trơn Precision@K}
+% \begin{frame}{Bước 1 -- Biến Precision@K thành hàm khả vi}{Ngưỡng quantile và xấp xỉ sigmoid cho hàm chỉ thị}
+%   \small
+%   \begin{columns}[T]
+%     \begin{column}{0.5\textwidth}
+%       \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+%       \textbf{Khó khăn 1: chọn Top-K phải sắp xếp toàn bộ item} (rời rạc, khó tối ưu).\\[2pt]
+%       Mẹo\cite{yang2025breaking}: với mỗi user, đặt \textbf{ngưỡng} $\beta_u^K$ = điểm của item đứng thứ $K$:
+%       \begin{equation}
+%         \beta_u^K=\inf\{s_{ui}: i\in\RK\} \tag{4}
+%       \end{equation}
+%       Item vào Top-K $\iff s_{ui}\ge\beta_u^K$, nên số item trúng là:
+%       \begin{equation*}
+%         |\RK\cap\Tu|=\sum_{i\in\Tu}\mathbb{I}\big(s_{ui}\ge\beta_u^K\big).
+%       \end{equation*}
+%     \textbf{Khó khăn 2: hàm đếm $\mathbb{I}(\cdot)$ chỉ trả về 0 hoặc 1} (đứt đoạn), nên không tính được gradient.      Thay bằng sigmoid $\sigma(x)=1/(1+e^{-x})$, bản “mềm” của bậc thang:
+%       \begin{equation*}
+%         \mathrm{Precision@}K(u)\approx\frac{1}{K}\sum_{i\in\Tu}\sigma\big(s_{ui}-\beta_u^K\big).
+%       \end{equation*}
+%     \end{column}
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{Hàm mục tiêu cần \emph{cực đại}}
+%         Bỏ hằng số $K$, thay $\Tu$ bằng tương tác huấn luyện $\Nu$, chuẩn hoá theo bậc và thêm L2:
+%         \begin{equation}
+%           \J=\sum_{u\in\mathcal{U}}\sum_{i\in\Nu}\frac{\sigma(s_{ui}-\beta_u)}{\sqd}-\lambda\|\Z\|_2^2 \tag{7}
+%           \label{eq:obj}
+%         \end{equation}
+%         \footnotesize \textbf{Ý nghĩa:} $\J$ lớn khi các item user đã tương tác có điểm \emph{vượt ngưỡng Top-K} của chính user đó.
+%       \end{block}
+%       \vskip 0pt
+%       \begin{itemize}\footnotesize\setlength{\itemsep}{1pt}
+%         \item $\RK$: $K$ item gợi ý cho $u$; $\Tu$: item $u$ thích (test); $\Nu$: item $u$ đã tương tác (train), $d_u=|\Nu|$.
+%         \item $\sqd$: tránh để node nhiều tương tác lấn át (như LightGCN).
+%         \item Recall@K: làm tương tự (chỉ khác một hằng số).
+%       \end{itemize}
+%     \end{column}
+%   \end{columns}
+% \end{frame}
+
+% \subsection{Làm trơn Precision@K}
+% \begin{frame}{Làm trơn Precision@K}{Đối chiếu Precision@K cổ điển (nhảy bậc) và bản đề xuất (làm mượt bằng Sigmoid)}
+%   \small
+%   \begin{columns}[T]
+%     \begin{column}{0.50\textwidth}
+%       \vspace{2pt}
+%       \textbf{1. Bỏ phép sắp xếp:} chọn Top-K phải xếp hạng toàn bộ item.\\
+%       $\Rightarrow$ Đặt ngưỡng phân vị\cite{yang2025breaking}:
+%       $\beta_u^K=\inf\{s_{ui}: i\in\RK\}$
+
+%       \vskip 4pt
+%       % Khung đối chiếu trực diện 2 công thức
+%       \begin{tikzpicture}
+%         \node[draw=HUSTGray!60, fill=HUSTGray!8, rounded corners=4pt,
+%               inner sep=4.5pt, text width=0.95\linewidth, font=\scriptsize] {
+%           \setlength{\tabcolsep}{3pt}
+%           \begin{tabular}{@{}l@{\;}l@{}r@{}}
+%             \colorbox{HUSTGray!25}{\textbf{Cổ điển}} &
+%             $\mathrm{Pre@}K(u)=\dfrac{1}{K}\!\sum\limits_{i\in\Tu}\mathbb{I}\big(s_{ui}\ge\beta_u^K\big)$ &
+%              \\[9pt]
+%             \colorbox{HUSTOrange!20}{\textcolor{HUSTOrange!85!black}{\textbf{Đề xuất}}} &
+%             $\mathrm{Pre@}K(u)\approx\dfrac{1}{K}\!\sum\limits_{i\in\Tu}{\color{HUSTOrange!90!black}\sigma}\big(s_{ui}-\beta_u^K\big)$ &
+            
+%           \end{tabular}
+%         };
+%       \end{tikzpicture}
+
+%       \vskip 4pt
+%       \textbf{2. Làm mượt hàm đếm:} $\mathbb{I}(\cdot)$ chỉ nhảy 0/1 (đạo hàm $=0$) $\Rightarrow$ thay bằng Sigmoid $\sigma(x)=\frac{1}{1+e^{-x}}$:
+
+%       \vskip 3pt
+%       % Đồ thị chồng: Bậc thang cổ điển vs. Sigmoid đề xuất
+%       \centering
+%       \resizebox{0.98\linewidth}{!}{%
+%       \begin{tikzpicture}[>=Stealth]
+%         % Vùng ranh giới gradient lớn nhất
+%         \fill[HUSTOrange!12] (-0.75,0) rectangle (0.75,1.65);
+%         \node[font=\tiny\bfseries, text=HUSTOrange!85!black] at (0,1.82) {Vùng ranh giới (gradient lớn nhất)};
+
+%         % Trục tọa độ
+%         \draw[->, HUSTGray!80, thick] (-2.6,0) -- (2.7,0) node[right, font=\scriptsize] {$s_{ui}$};
+%         \draw[->, HUSTGray!80, thick] (-2.5,0) -- (-2.5,1.72);
+%         \draw[dashed, HUSTGray!60] (0,0) -- (0,1.65);
+%         \draw[dashed, HUSTGray!35] (-2.5,1.4) -- (2.5,1.4);
+
+%         % Nhãn trục Y & X
+%         \node[left, font=\scriptsize] at (-2.5,1.4) {$1$};
+%         \node[left, font=\scriptsize, text=HUSTGray!75!black] at (-2.5,0.7) {$0.5$};
+%         \node[left, font=\scriptsize] at (-2.5,0) {$0$};
+%         \node[below, font=\scriptsize\bfseries, text=HUSTOrange!85!black] at (0,-0.02) {$s_{ui}=\beta_u^K$};
+%         \node[below, font=\tiny, text=HUSTGray!75!black] at (-1.55,-0.05) {Ngoài Top-K};
+%         \node[below, font=\tiny\bfseries, text=hustmain] at (1.55,-0.05) {Trong Top-K};
+
+%         % Đường cổ điển (bậc thang 0/1)
+%         \draw[HUSTGray!85!black, very thick, dashed] (-2.4,0.02) -- (0,0.02) -- (0,1.4) -- (2.4,1.4);
+%         \fill[white, draw=HUSTGray!85!black, thick] (0,0.02) circle (1.6pt);
+%         \fill[HUSTGray!85!black] (0,1.4) circle (1.6pt);
+
+%         % Đường đề xuất (Sigmoid mượt)
+%         \draw[HUSTOrange, line width=1.6pt, domain=-2.4:2.4, samples=60]
+%           plot (\x, {1.4/(1+exp(-2.3*\x))});
+%         \fill[HUSTOrange] (0,0.7) circle (2pt);
+
+%         % Chú thích 2 đường
+%         \node[draw=HUSTGray!50, fill=HUSTGray!10, rounded corners=2pt,
+%               font=\tiny, align=left, inner sep=2.5pt] at (-1.55,1.02)
+%           {\textbf{Cổ điển} $\mathbb{I}(s\ge\beta)$\\gãy khúc, $\nabla=0$};
+%         \node[draw=HUSTOrange!80, fill=HUSTOrange!8, rounded corners=2pt,
+%               font=\tiny, align=left, inner sep=2.5pt, text=HUSTOrange!85!black] at (1.62,0.52)
+%           {\textbf{Đề xuất} $\sigma(s-\beta)$\\trơn mượt, $\nabla>0$};
+%       \end{tikzpicture}}
+%     \end{column}
+
+%     \begin{column}{0.48\textwidth}
+%       \begin{block}{Hàm mục tiêu cần \emph{cực đại}}
+%         Bỏ hằng số $K$, thay $\Tu$ bằng tập tương tác huấn luyện $\Nu$, chuẩn hoá theo bậc và thêm điều chuẩn L2:
+%         \begin{equation*}
+%           \J=\sum_{u\in\mathcal{U}}\sum_{i\in\Nu}\frac{\sigma(s_{ui}-\beta_u)}{\sqd}-\lambda\|\Z\|_2^2
+%         \end{equation*}
+%         \footnotesize \textbf{Ý nghĩa:} $\J$ lớn khi các item user đã tương tác có điểm \emph{vượt ngưỡng Top-K} của chính user đó.
+%       \end{block}
+%       \vskip 2pt
+%       \begin{itemize}\footnotesize\setlength{\itemsep}{2pt}
+%         \item $\RK$: $K$ item gợi ý cho $u$; $\Tu$: item $u$ thích (test); $\Nu$: tương tác train, bậc $d_u=|\Nu|$, $d_i=|\mathcal{N}_i|$.
+%         \item $\sqd$: tránh để node nhiều tương tác lấn át (như LightGCN).
+%         \item \textbf{Recall@K:} tương tự (chỉ khác hệ số cố định theo từng user $K/|\Tu|$).
+%       \end{itemize}
+%     \end{column}
+%   \end{columns}
+% \end{frame}
+
+
+% \subsection{Làm trơn Precision@K}
+
+% % ============================================================
+% % SLIDE 1a: Precision@K cổ điển và 2 khó khăn
+% % ============================================================
+% \begin{frame}{Bước 1 -- Precision@K cổ điển và 2 rào cản tối ưu}{Vì sao không thể tối ưu trực tiếp Precision@K bằng gradient?}
+%   \small
+%   \begin{block}{Định nghĩa Precision@K cổ điển (cho 1 người dùng $u$)}
+%     \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+%     \begin{equation*}
+%       \mathrm{Precision@}K(u) = \frac{|\RK \cap \Tu|}{K},
+%       \qquad\text{với}\quad
+%       \RK = \operatorname{Top-}K_{i \in \mathcal{I}\setminus\Nu}\{s_{ui}\}
+%     \end{equation*}
+%     \centering\footnotesize
+%     $\RK$: $K$ sản phẩm điểm cao nhất gợi ý cho $u$ \;\textperiodcentered\;
+%     $\Tu$: sản phẩm $u$ thực sự thích (tập test) \;\textperiodcentered\;
+%     $s_{ui} = \mathbf{z}_u^\top \mathbf{z}_i$
+%   \end{block}
+
+%   \vskip 6pt
+%   \begin{columns}[T, onlytextwidth]
+%     \begin{column}{0.48\textwidth}
+%       \begin{tikzpicture}
+%         \node[draw=HUSTOrange, fill=HUSTOrange!8, rounded corners=5pt,
+%               inner sep=6pt, text width=0.93\linewidth, align=left] {
+%           \textbf{\color{HUSTOrange!85!black}Khó khăn 1: Chọn Top-K phải sắp xếp toàn bộ item}\\[4pt]
+%           \footnotesize
+%           \begin{itemize}\setlength{\itemsep}{3pt}\setlength{\leftmargini}{1.1em}
+%             \item Để lấy tập $\RK$, hệ thống phải \textbf{xếp hạng tất cả $m$ sản phẩm} cho từng user (tốn kém khi $m$ lớn).
+%             \item Phép sắp xếp (\texttt{sort / Top-K}) là thao tác \textbf{rời rạc} --- không thể truyền đạo hàm qua phép sắp xếp.
+%           \end{itemize}
+%           \vspace{2pt}
+%           {\scriptsize\color{HUSTOrange!85!black}\textbf{$\Rightarrow$ Cần bỏ phép sắp xếp bằng phép so sánh trực tiếp.}}
+%         };
+%       \end{tikzpicture}
+%     \end{column}
+
+%     \begin{column}{0.48\textwidth}
+%       \begin{tikzpicture}
+%         \node[draw=red!75!black, fill=red!5, rounded corners=5pt,
+%               inner sep=6pt, text width=0.93\linewidth, align=left] {
+%           \textbf{\color{red!75!black}Khó khăn 2: Hàm đếm $\mathbb{I}(\cdot)$ chỉ nhảy bậc 0 hoặc 1}\\[4pt]
+%           \footnotesize
+%           \begin{itemize}\setlength{\itemsep}{3pt}\setlength{\leftmargini}{1.1em}
+%             \item Mỗi item trong $\Tu$ chỉ được tính \textbf{1} (lọt Top-K) hoặc \textbf{0} (trượt), tạo thành hàm bậc thang đứt đoạn.
+%             \item Hàm bậc thang có \textbf{đạo hàm $=0$ ở hầu khắp mọi nơi} $\Rightarrow$ không biết hướng dịch chuyển embedding.
+%           \end{itemize}
+%           \vspace{2pt}
+%           {\scriptsize\color{red!75!black}\textbf{$\Rightarrow$ Cần thay bậc thang 0/1 bằng hàm cong trơn mượt.}}
+%         };
+%       \end{tikzpicture}
+%     \end{column}
+%   \end{columns}
+% \end{frame}
+
+% % ============================================================
+% % SLIDE 1b: Đề xuất làm trơn Precision@K cho 1 user + Đồ thị
+% % ============================================================
+% \begin{frame}{Bước 1 -- Đề xuất làm trơn Precision@K cho 1 user}{Đối chiếu Precision@K cổ điển (nhảy bậc) và bản đề xuất (làm mượt bằng Sigmoid)}
+%   \small
+%   \begin{columns}[T, onlytextwidth]
+%     % CỘT TRÁI: 2 bước biến đổi công thức
+%     \begin{column}{0.48\textwidth}
+%       \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+%       \textbf{\color{hustmain}Giải quyết khó khăn 1: Bỏ sắp xếp bằng ngưỡng $\beta_u^K$}\\
+%       {\footnotesize Đặt ngưỡng phân vị\cite{yang2025breaking} = điểm của item đứng hạng $K$:}
+%       \begin{equation}
+%         \beta_u^K = \inf\{s_{ui} : i \in \RK\} \tag{4}
+%       \end{equation}
+%       {\footnotesize Item vào Top-K $\iff s_{ui} \ge \beta_u^K$, viết lại Precision@K cổ điển:}
+%       \begin{equation}
+%         \mathrm{Pre@}K(u) = \frac{1}{K}\sum_{i\in\Tu}\mathbb{I}\big(s_{ui} \ge \beta_u^K\big) \tag{5}
+%       \end{equation}
+
+%       \vskip 4pt
+%       \textbf{\color{HUSTOrange!85!black}Giải quyết khó khăn 2: Thay $\mathbb{I}(\cdot)$ bằng Sigmoid}\\
+%       {\footnotesize Thay bậc thang 0/1 bằng $\sigma(x)=\frac{1}{1+e^{-x}}$ (bản ``mềm'', khả vi):}
+%       \begin{tikzpicture}
+%         \node[draw=HUSTOrange, fill=HUSTOrange!10, rounded corners=4pt,
+%               inner sep=4pt, text width=0.95\linewidth] {
+%           \setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
+%           \begin{equation}
+%             \mathrm{Pre@}K(u) \approx \frac{1}{K}\sum_{i\in\Tu}{\color{HUSTOrange!90!black}\sigma}\big(s_{ui} - \beta_u^K\big) \tag{6}
+%           \end{equation}
+%         };
+%       \end{tikzpicture}
+
+%       \vskip 3pt
+%       {\scriptsize\color{HUSTGray!80!black}
+%       \textbf{Lưu ý:} $\mathrm{Recall@}K(u)$ làm hoàn toàn tương tự, chỉ khác hệ số cố định $K/|\Tu|$ theo từng user.}
+%     \end{column}
+
+%     % CỘT PHẢI: Đồ thị so sánh Cổ điển vs Đề xuất
+%     \begin{column}{0.49\textwidth}
+%       \centering
+%       \textbf{\footnotesize Đối chiếu hình học: Bậc thang cổ điển vs. Sigmoid đề xuất}
+%       \vskip 4pt
+%       \resizebox{\linewidth}{!}{%
+%       \begin{tikzpicture}[>=Stealth]
+%         % Vùng ranh giới gradient lớn nhất
+%         \fill[HUSTOrange!12] (-0.8,0) rectangle (0.8,1.95);
+%         \node[font=\tiny\bfseries, text=HUSTOrange!85!black] at (0,2.14) {Vùng ranh giới Top-K (gradient lớn nhất)};
+
+%         % Trục tọa độ
+%         \draw[->, HUSTGray!85, thick] (-2.75,0) -- (2.9,0) node[right, font=\scriptsize] {$s_{ui}$};
+%         \draw[->, HUSTGray!85, thick] (-2.6,0) -- (-2.6,2.05);
+%         \draw[dashed, HUSTGray!60] (0,0) -- (0,1.95);
+%         \draw[dashed, HUSTGray!35] (-2.6,1.65) -- (2.6,1.65);
+%         \draw[dotted, HUSTGray!45] (-2.6,0.825) -- (0,0.825);
+
+%         % Nhãn trục
+%         \node[left, font=\scriptsize] at (-2.6,1.65) {$1$};
+%         \node[left, font=\scriptsize, text=HUSTGray!80!black] at (-2.6,0.825) {$0.5$};
+%         \node[left, font=\scriptsize] at (-2.6,0) {$0$};
+%         \node[below, font=\scriptsize\bfseries, text=HUSTOrange!85!black] at (0,-0.04) {$s_{ui}=\beta_u^K$};
+%         \node[below, font=\tiny, text=HUSTGray!80!black] at (-1.65,-0.08) {Ngoài Top-K};
+%         \node[below, font=\tiny\bfseries, text=hustmain] at (1.65,-0.08) {Trong Top-K};
+
+%         % Đường cổ điển (bậc thang 0/1)
+%         \draw[HUSTGray!85!black, very thick, dashed] (-2.5,0.02) -- (0,0.02) -- (0,1.65) -- (2.5,1.65);
+%         \fill[white, draw=HUSTGray!85!black, thick] (0,0.02) circle (1.8pt);
+%         \fill[HUSTGray!85!black] (0,1.65) circle (1.8pt);
+
+%         % Đường đề xuất (Sigmoid mượt)
+%         \draw[HUSTOrange, line width=1.8pt, domain=-2.5:2.5, samples=70]
+%           plot (\x, {1.65/(1+exp(-2.3*\x))});
+%         \fill[HUSTOrange] (0,0.825) circle (2.2pt);
+
+%         % Chú thích 2 đường
+%         \node[draw=HUSTGray!60, fill=HUSTGray!10, rounded corners=3pt,
+%               font=\tiny, align=left, inner sep=3pt] at (-1.6,1.22)
+%           {\textbf{Cổ điển} $\mathbb{I}(s\ge\beta)$\\gãy khúc, $\nabla=0$};
+%         \node[draw=HUSTOrange!85, fill=HUSTOrange!8, rounded corners=3pt,
+%               font=\tiny, align=left, inner sep=3pt, text=HUSTOrange!85!black] at (1.68,0.58)
+%           {\textbf{Đề xuất} $\sigma(s-\beta)$\\trơn mượt, $\nabla>0$};
+%       \end{tikzpicture}}
+
+%       \vskip 5pt
+%       \begin{tikzpicture}
+%         \node[draw=hustmain!45, fill=hustmain!6, rounded corners=4pt,
+%               inner sep=4.5pt, text width=0.95\linewidth, font=\scriptsize, align=left] {
+%           \textbf{\color{hustmain}Ý nghĩa trực quan:}
+%           Độ dốc của đường cam lớn nhất ngay quanh ngưỡng $\beta_u^K$ $\Rightarrow$ khi lấy đạo hàm ở Bước 2, mạng sẽ tự động tập trung phân biệt các item ở \textbf{ranh giới Top-K}.
+%         };
+%       \end{tikzpicture}
+%     \end{column}
+%   \end{columns}
+% \end{frame}
+
+% % ============================================================
+% % SLIDE 1c: Hàm mục tiêu toàn đồ thị cần cực đại
+% % ============================================================
+% \begin{frame}{Bước 1c -- Hàm mục tiêu toàn đồ thị cần cực đại}{Mở rộng từ Precision@K khả vi của 1 user (6) sang bài toán tối ưu toàn hệ thống (7)}
+%   \small
+%   \begin{block}{Từ 1 user sang toàn bộ đồ thị huấn luyện}
+%     \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+%     \begin{equation}
+%       \J = \sum_{u\in\mathcal{U}} \sum_{i\in\Nu}
+%            \frac{\sigma(s_{ui} - \beta_u)}{\sqd}
+%            - \lambda\|\Z\|_2^2
+%       \tag{7}
+%       \label{eq:obj}
+%     \end{equation}
+%     \centering\footnotesize
+%     \textbf{Ý nghĩa:} $\J$ đạt giá trị lớn khi các sản phẩm user đã tương tác đều có điểm \emph{vượt ngưỡng Top-K} của chính user đó.
+%   \end{block}
+
+%   \vskip 4pt
+%   \textbf{4 bước biến đổi từ công thức (6) sang công thức (7):}
+%   \begin{itemize}\footnotesize\setlength{\itemsep}{4pt}
+%     \item \textbf{\color{hustmain}1. Cộng gộp mọi user ($\sum_{u\in\mathcal{U}}$) và bỏ hằng số $\frac{1}{K}$:}
+%           Tối ưu đồng thời chất lượng gợi ý cho toàn bộ người dùng; hằng số dương $\frac{1}{K}$ không làm thay đổi vị trí cực đại nên lược bỏ.
+%     \item \textbf{\color{HUSTOrange!85!black}2. Thay tập test $\Tu$ bằng tập train $\Nu$ (và viết gọn $\beta_u^K \to \beta_u$):}
+%           Trong lúc huấn luyện mô hình không được biết tập test $\Tu$, nên dùng tập tương tác lịch sử $\Nu$ làm mục tiêu tối ưu; ngưỡng $\beta_u$ được đưa vào mạng để tự học.
+%     \item \textbf{\color{teal!70!black}3. Chuẩn hóa theo bậc $\sqd$ (với $d_u=|\Nu|,\; d_i=|\mathcal{N}_i|$):}
+%           Cân bằng đóng góp giữa các node --- tránh để user mua quá nhiều hoặc sản phẩm quá phổ biến lấn át toàn bộ hàm mục tiêu (giống LightGCN).
+%     \item \textbf{\color{red!75!black}4. Trừ thêm điều chuẩn L2 ($-\lambda\|\Z\|_2^2$):}
+%           Ngăn vector embedding $\Z$ phình to vô hạn chỉ để ép $\sigma(\cdot) \to 1$, giúp mô hình tổng quát hóa tốt hơn.
+%   \end{itemize}
+
+%   \vskip 3pt
+%   \centering\scriptsize\color{hustmain}
+%   \textbf{Bước tiếp theo:} Lấy đạo hàm $\nabla_{\Z}\J$ của công thức (7) theo embedding $\Z$ $\Longrightarrow$ thu được trực tiếp kiến trúc một tầng \textbf{TopKGAT}.
+% \end{frame}
+
+% ============================================================
+% SLIDE 1a: Vấn đề -- định nghĩa Precision@K và 2 khó khăn
+% ============================================================
 \subsection{Làm trơn Precision@K}
-\begin{frame}{Bước 1 -- Biến Precision@K thành hàm khả vi}{Ngưỡng quantile và xấp xỉ sigmoid cho hàm chỉ thị}
+\begin{frame}{Làm trơn Precision@K}{Định nghĩa gốc và hai khó khăn khi dùng gradient}
   \small
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
-      \textbf{Khó khăn 1: chọn Top-K là phép cắt cứng} (vào hoặc không).\\[2pt]
-      Mẹo\cite{yang2025breaking}: với mỗi user, đặt \textbf{ngưỡng} $\beta_u^K$ = điểm của item đứng thứ $K$:
-      \begin{equation}
-        \beta_u^K=\inf\{s_{ui}: i\in\RK\} \tag{4}
-      \end{equation}
-      Item vào Top-K $\iff s_{ui}\ge\beta_u^K$, nên số item trúng là:
-      \begin{equation*}
-        |\RK\cap\Tu|=\sum_{i\in\Tu}\mathbb{I}\big(s_{ui}\ge\beta_u^K\big).
-      \end{equation*}
-      \textbf{Khó khăn 2: hàm đếm $\mathbb{I}(\cdot)$ là bậc thang 0/1}, không lấy đạo hàm được.
-      Thay bằng sigmoid $\sigma(x)=1/(1+e^{-x})$, bản “mềm” của bậc thang:
-      \begin{equation*}
-        \mathrm{Precision@}K(u)\approx\frac{1}{K}\sum_{i\in\Tu}\sigma\big(s_{ui}-\beta_u^K\big).
-      \end{equation*}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Hàm mục tiêu cần \emph{cực đại}}
-        Bỏ hằng số $K$, thay $\Tu$ bằng tương tác huấn luyện $\Nu$, chuẩn hoá theo bậc và thêm L2:
-        \begin{equation}
-          \J=\sum_{u\in\mathcal{U}}\sum_{i\in\Nu}\frac{\sigma(s_{ui}-\beta_u)}{\sqd}-\lambda\|\Z\|_2^2 \tag{7}
-          \label{eq:obj}
-        \end{equation}
-        \footnotesize \textbf{Ý nghĩa:} $\J$ lớn khi các item user đã tương tác có điểm \emph{vượt ngưỡng Top-K} của chính user đó.
+  \begin{block}{Precision@K của một user $u$}
+    \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{3pt}
+    \begin{equation*}
+      \mathrm{Precision@}K(u) = \frac{|\RK \cap \Tu|}{K}
+    \end{equation*}
+    \centering\footnotesize
+    $\RK$: $K$ item có điểm $s_{ui}$ cao nhất, được gợi ý cho $u$ \quad\textperiodcentered\quad
+    $\Tu$: các item $u$ thực sự thích (tập test)\par
+  \end{block}
+
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{block}{\strut Khó khăn 1: phải sắp xếp để chọn Top-K}
+        \begin{minipage}[t][2.35cm][t]{\linewidth}\footnotesize\raggedright
+          \begin{itemize}\setlength{\itemsep}{3pt}
+            \item Muốn có $\RK$ phải xếp hạng toàn bộ $m$ item cho từng user.
+            \item Sắp xếp là thao tác \textbf{rời rạc}, gradient không truyền qua được.
+          \end{itemize}
+          \vfill
+          \textbf{\color{hustmain}$\Rightarrow$ Cần thay sắp xếp bằng một phép so sánh.}
+        \end{minipage}
       \end{block}
-      \vskip 0pt
-      \begin{itemize}\footnotesize\setlength{\itemsep}{1pt}
-        \item $\RK$: $K$ item gợi ý cho $u$; $\Tu$: item $u$ thích (test); $\Nu$: item $u$ đã tương tác (train), $d_u=|\Nu|$.
-        \item $\sqd$: tránh để node nhiều tương tác lấn át (như LightGCN).
-        \item Recall@K: làm tương tự (chỉ khác một hằng số).
-      \end{itemize}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{block}{\strut Khó khăn 2: hàm đếm chỉ nhận giá trị 0 hoặc 1}
+        \begin{minipage}[t][2.35cm][t]{\linewidth}\footnotesize\raggedright
+          \begin{itemize}\setlength{\itemsep}{3pt}
+            \item Mỗi item trong $\Tu$ được tính 1 (lọt Top-K) hoặc 0 (trượt): một hàm bậc thang.
+            \item \textbf{Đạo hàm bằng 0 hầu khắp nơi}, không cho biết nên dịch embedding về đâu.
+          \end{itemize}
+          \vfill
+          \textbf{\color{hustmain}$\Rightarrow$ Cần thay bậc thang bằng một hàm trơn.}
+        \end{minipage}
+      \end{block}
     \end{column}
   \end{columns}
 \end{frame}
 
+% ============================================================
+% SLIDE 1b: Giải pháp -- ngưỡng phân vị + sigmoid
+% ============================================================
+\begin{frame}{Làm trơn Precision@K}{Thay sắp xếp bằng ngưỡng $\beta_u^K$, thay hàm đếm bằng sigmoid}
+  \small
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
+      \begin{block}{Giải quyết khó khăn 1: ngưỡng $\beta_u^K$}
+        \footnotesize
+        Đặt ngưỡng\cite{yang2025breaking} bằng điểm của item đứng hạng $K$:
+        \begin{equation*}
+          \beta_u^K = \inf\{s_{ui} : i \in \RK\}
+        \end{equation*}
+        Item vào Top-K $\iff s_{ui} \ge \beta_u^K$, nên:
+        \begin{equation*}
+          \mathrm{Pre@}K(u) = \frac{1}{K}\sum_{i\in\Tu}\mathbb{I}\big(s_{ui} \ge \beta_u^K\big)
+        \end{equation*}
+      \end{block}
+      \begin{block}{Giải quyết khó khăn 2: sigmoid}
+        \footnotesize
+        Thay $\mathbb{I}(\cdot)$ bằng $\sigma(x)=1/(1+e^{-x})$, có đạo hàm khắp nơi:
+        \begin{equation*}
+          \mathrm{Pre@}K(u) \approx \frac{1}{K}\sum_{i\in\Tu}{\color{HUSTOrange!90!black}\sigma}\big(s_{ui} - \beta_u^K\big)
+        \end{equation*}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.485\textwidth}
+      \vskip\medskipamount
+      \centering
+      \textbf{\footnotesize\color{hustmain}Hàm bậc thang $\mathbb{I}(\cdot)$ và sigmoid $\sigma(\cdot)$}
+      \vskip 6pt
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[>=Stealth]
+        % Vùng ranh giới gradient lớn nhất
+        \fill[HUSTOrange!12] (-0.8,0) rectangle (0.8,2.25);
+        \node[font=\tiny\bfseries, text=HUSTOrange!85!black] at (0,2.44) {Vùng ranh giới Top-K (gradient lớn nhất)};
+
+        % Trục tọa độ
+        \draw[->, HUSTGray!85, thick] (-2.75,0) -- (2.9,0) node[right, font=\scriptsize] {$s_{ui}$};
+        \draw[->, HUSTGray!85, thick] (-2.6,0) -- (-2.6,2.35);
+        \draw[dashed, HUSTGray!60] (0,0) -- (0,2.25);
+        \draw[dashed, HUSTGray!35] (-2.6,1.9) -- (2.6,1.9);
+        \draw[dotted, HUSTGray!45] (-2.6,0.95) -- (0,0.95);
+
+        % Nhãn trục
+        \node[left, font=\scriptsize] at (-2.6,1.9) {$1$};
+        \node[left, font=\scriptsize, text=HUSTGray!80!black] at (-2.6,0.95) {$0.5$};
+        \node[left, font=\scriptsize] at (-2.6,0) {$0$};
+        \node[below, font=\scriptsize\bfseries, text=HUSTOrange!85!black] at (0,-0.05) {$s_{ui}=\beta_u^K$};
+        \node[below, font=\tiny, text=HUSTGray!80!black] at (-1.65,-0.09) {Ngoài Top-K};
+        \node[below, font=\tiny\bfseries, text=hustmain] at (1.65,-0.09) {Trong Top-K};
+
+        % Đường cổ điển (bậc thang 0/1)
+        \draw[HUSTGray!85!black, very thick, dashed] (-2.5,0.02) -- (0,0.02) -- (0,1.9) -- (2.5,1.9);
+        \fill[white, draw=HUSTGray!85!black, thick] (0,0.02) circle (1.8pt);
+        \fill[HUSTGray!85!black] (0,1.9) circle (1.8pt);
+
+        % Đường đề xuất (Sigmoid mượt)
+        \draw[HUSTOrange, line width=1.8pt, domain=-2.5:2.5, samples=70]
+          plot (\x, {1.9/(1+exp(-2.3*\x))});
+        \fill[HUSTOrange] (0,0.95) circle (2.2pt);
+
+        % Chú thích 2 đường
+        \node[draw=HUSTGray!60, fill=HUSTGray!10, rounded corners=3pt,
+              font=\tiny, align=left, inner sep=3pt] at (-1.6,1.42)
+          {\textbf{Cổ điển} $\mathbb{I}(s\ge\beta)$\\gãy khúc, $\nabla=0$};
+        \node[draw=HUSTOrange!85, fill=HUSTOrange!8, rounded corners=3pt,
+              font=\tiny, align=left, inner sep=3pt, text=HUSTOrange!85!black] at (1.68,0.68)
+          {\textbf{Đề xuất} $\sigma(s-\beta)$\\trơn mượt, $\nabla>0$};
+      \end{tikzpicture}}
+      \vskip 6pt
+      {\footnotesize\raggedright Sigmoid dốc nhất tại $s_{ui}=\beta_u^K$: item \textbf{ở ranh giới Top-K} nhận gradient lớn nhất.\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 1c: Kết quả -- hàm mục tiêu toàn đồ thị
+% ============================================================
+\begin{frame}{Làm trơn Precision@K}{Hàm mục tiêu trên toàn đồ thị: mở rộng từ một user sang mọi user}
+  \small
+  \begin{block}{Hàm mục tiêu cần \emph{cực đại}}
+    \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{3pt}
+    \begin{equation*}
+      \J = \sum_{u\in\mathcal{U}} \sum_{i\in\Nu}
+           \frac{\sigma(s_{ui} - \beta_u)}{\sqd}
+           - \lambda\|\Z\|_2^2
+    \end{equation*}
+    \centering\footnotesize
+    $\J$ lớn khi các item user đã tương tác có điểm \emph{vượt ngưỡng Top-K} của chính user đó.\par
+  \end{block}
+
+  \vskip 4pt
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}>{\bfseries\leavevmode\color{hustmain}}p{0.03\textwidth} >{\raggedright\arraybackslash}p{0.35\textwidth} >{\raggedright\arraybackslash}p{0.54\textwidth}@{}}
+    \toprule
+    & \textbf{Thay đổi khi mở rộng} & \textbf{Lý do} \\
+    \midrule
+    1 & Cộng theo mọi user, bỏ hằng số $1/K$
+      & Tối ưu cho toàn hệ thống; hằng số dương không đổi vị trí cực đại. \\
+    2 & Thay $\Tu$ bằng $\Nu$, viết gọn $\beta_u^K$ thành $\beta_u$
+      & Khi huấn luyện không biết tập test, nên dùng các tương tác đã có. \\
+    3 & Chia cho $\sqd$, với $d_u=|\Nu|$, $d_i=|\Ni|$
+      & Tránh để node có nhiều tương tác lấn át (giống LightGCN). \\
+    4 & Trừ điều chuẩn L2: $\lambda\|\Z\|_2^2$
+      & Tránh embedding phình to chỉ để ép $\sigma(\cdot)\to 1$. \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
 \subsection{Từ gradient đến tầng mạng}
-\begin{frame}{Bước 2 -- Từ gradient ascent đến công thức một tầng}{Dẫn xuất ở Phụ lục A.1 của bài báo}
+\begin{frame}{Từ gradient đến tầng mạng}{Một bước gradient ascent cho ra công thức một tầng (Phụ lục A.1 của bài báo)}
   \small
   \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
   \begin{columns}[T]
@@ -251,10 +764,10 @@
     \begin{column}{0.48\textwidth}
       \begin{block}{Tầng TopKGAT (chọn $\tau=\lambda=1$)}
         \vskip-6pt
-        \begin{align}
-          \z_u^{(l+1)}&=\sum_{i\in\Nu}\frac{\omega\big(\z_u^{(l)\top}\z_i^{(l)}-\bul\big)}{\sqd}\,\z_i^{(l)}\tag{11}\label{eq:layer-u}\\
-          \z_i^{(l+1)}&=\sum_{u\in\Ni}\frac{\omega\big(\z_u^{(l)\top}\z_i^{(l)}-\bul\big)}{\sqd}\,\z_u^{(l)}\tag{12}\label{eq:layer-i}
-        \end{align}
+        \begin{align*}
+          \z_u^{(l+1)}&=\sum_{i\in\Nu}\frac{\omega\big(\z_u^{(l)\top}\z_i^{(l)}-\bul\big)}{\sqd}\,\z_i^{(l)}\\
+          \z_i^{(l+1)}&=\sum_{u\in\Ni}\frac{\omega\big(\z_u^{(l)\top}\z_i^{(l)}-\bul\big)}{\sqd}\,\z_u^{(l)}
+        \end{align*}
         \vskip-4pt
         \[
           \omega(x)=4\sigma'(x)=\frac{4}{(1+e^{-x})(1+e^{x})}
@@ -285,7 +798,7 @@
       \textbf{\color{hustmain}2. Activation}\\ $\omega(s^{(l)}_{ui}-\bul)$ đạt cực đại khi item nằm đúng ngưỡng top-K.
     \end{column}
     \begin{column}{0.32\textwidth}
-      \textbf{\color{hustmain}3. Aggregation}\\ Cập nhật user từ item và ngược lại theo \eqref{eq:layer-u}--\eqref{eq:layer-i}.
+      \textbf{\color{hustmain}3. Aggregation}\\ Cập nhật user từ item và ngược lại theo công thức tầng TopKGAT.
     \end{column}
   \end{columns}
 \end{frame}
@@ -361,7 +874,7 @@
           \bottomrule
         \end{tabular}
         \vskip 3pt
-        LightGCN và NGAT4Rec là \textbf{trường hợp riêng} của công thức \eqref{eq:layer-u}.
+        LightGCN và NGAT4Rec là \textbf{trường hợp riêng} của tầng TopKGAT.
       \end{block}
     \end{column}
   \end{columns}
