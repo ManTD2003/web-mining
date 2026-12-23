@@ -21,15 +21,15 @@ Hạn chế chung là chưa có kiến trúc nào trong ba nhóm được suy ra
 
 Từ đó, báo cáo đặt ra ba mục tiêu: (i) trình bày lại đầy đủ cơ sở toán học của TopKGAT và đối chiếu với mã nguồn do tác giả công bố; (ii) chạy lại mô hình để kiểm tra khả năng tái lập kết quả; và (iii) thiết kế các thử nghiệm bổ sung nhằm trả lời ba câu hỏi nêu trên.
 
-Phạm vi của báo cáo giới hạn ở bài toán lọc cộng tác từ phản hồi ngầm, tức chỉ dùng cặp người dùng và sản phẩm đã tương tác, không dùng nội dung sản phẩm hay thứ tự thời gian. Thực nghiệm sử dụng đúng bốn bộ dữ liệu và cách chia do tác giả cung cấp. Các phương pháp cơ sở không được chạy lại; số liệu của chúng được trích từ bài báo gốc.
+Phạm vi của báo cáo giới hạn ở bài toán lọc cộng tác từ phản hồi ngầm, tức chỉ dùng cặp người dùng và sản phẩm đã tương tác, không dùng nội dung sản phẩm hay thứ tự thời gian. Thực nghiệm sử dụng đúng bốn bộ dữ liệu và cách chia do tác giả cung cấp. Số liệu của các phương pháp cơ sở được trích từ bài báo gốc.
 
 \section{Định hướng giải pháp}
 \label{section:1.3}
 Báo cáo đi theo hướng thiết kế kiến trúc từ hàm mục tiêu: thay vì chọn trước một dạng mạng rồi tối ưu bằng hàm mất mát, kiến trúc được suy ra từ chính quá trình tối ưu độ đo cần quan tâm. Hướng này được chọn vì mỗi thành phần của mạng đều gắn với một bước suy diễn cụ thể, nhờ đó có thể tách riêng để kiểm chứng.
 
-Theo hướng trên, TopKGAT làm trơn Precision@K để độ đo này lấy đạo hàm được, sau đó coi mỗi bước tăng gradient là một tầng mạng. Kết quả là một mạng chú ý đồ thị có hàm kích hoạt dạng chuông và ngưỡng riêng cho từng người dùng. Phần tự thực hiện của báo cáo mở rộng mã nguồn gốc bằng các tuỳ chọn điều khiển hình dạng hàm kích hoạt và loại hàm mất mát, rồi chạy tổng cộng 84 lượt huấn luyện trên bốn bộ dữ liệu.
+Theo hướng trên, TopKGAT làm trơn Precision@K để độ đo này lấy đạo hàm được, sau đó coi mỗi bước tăng gradient là một tầng mạng. Kết quả là một mạng chú ý đồ thị có hàm kích hoạt dạng chuông và ngưỡng riêng cho từng người dùng. Phần tự thực hiện của báo cáo mở rộng mã nguồn gốc bằng các tuỳ chọn điều khiển hàm kích hoạt, ngưỡng và hàm mất mát, rồi chạy tổng cộng 119 lượt huấn luyện trên bốn bộ dữ liệu.
 
-Đóng góp chính của báo cáo gồm bốn điểm: (i) bản suy diễn chi tiết từ Precision@K đến công thức tầng mạng, kèm danh sách những chỗ mã nguồn khác với suy diễn; (ii) đánh giá độ ổn định với 5 seed ngẫu nhiên, cho thấy kết luận của bài báo đứng vững trên ba bộ dữ liệu nhưng không ổn định trên Food; (iii) thử nghiệm thay hàm kích hoạt bằng hằng số, cho thấy hiệu năng gần như không đổi; và (iv) kiểm tra dữ liệu công bố, phát hiện các cặp tương tác trùng lặp giữa tập huấn luyện và tập kiểm tra của Ali-Display.
+Đóng góp chính của báo cáo gồm bốn điểm: (i) bản suy diễn chi tiết từ Precision@K đến công thức tầng mạng, kèm danh sách những chỗ mã nguồn khác với suy diễn; (ii) đánh giá độ ổn định với 5 seed ngẫu nhiên, cho thấy kết luận của bài báo đứng vững, nhưng trên Food chỉ khi bỏ điều kiện dừng sớm; (iii) thử nghiệm thay hàm kích hoạt bằng hằng số và đo trọng số sau huấn luyện, cho thấy cơ chế chú ý gần như không tạo ra khác biệt; và (iv) kiểm tra dữ liệu công bố, phát hiện các cặp tương tác trùng lặp giữa tập huấn luyện và tập kiểm tra của Ali-Display.
 
 \section{Bố cục báo cáo}
 \label{section:1.4}

@@ -1,6 +1,6 @@
 \documentclass[../DoAn.tex]{subfiles}
 \begin{document}
-Phụ lục này liệt kê kết quả trên tập kiểm tra của từng lần chạy đã dùng trong Chương~\ref{chapter:SolutionAndContribution}. Cột ``Epoch tốt nhất'' là epoch có NDCG@20 cao nhất trên tập validation; cột ``Epoch dừng'' là epoch cuối cùng trước khi quá trình huấn luyện kết thúc. Bảng~\ref{tab:a1} ứng với mục~\ref{section:5.1}, Bảng~\ref{tab:a2} ứng với mục~\ref{section:5.2}, Bảng~\ref{tab:a3} và Bảng~\ref{tab:a4} ứng với mục~\ref{section:5.3}.
+Phụ lục này liệt kê kết quả trên tập kiểm tra của từng lần chạy đã dùng trong Chương~\ref{chapter:SolutionAndContribution}. Cột ``Epoch tốt nhất'' là epoch có NDCG@20 cao nhất trên tập validation; cột ``Epoch dừng'' là epoch cuối cùng trước khi quá trình huấn luyện kết thúc. Bảng~\ref{tab:a1} ứng với mục~\ref{section:5.1}, Bảng~\ref{tab:a2} ứng với mục~\ref{section:5.2}, Bảng~\ref{tab:a3} và Bảng~\ref{tab:a4} ứng với mục~\ref{section:5.3}. Bốn bảng này dùng điều kiện dừng sớm gốc. Bảng~\ref{tab:a5} đến Bảng~\ref{tab:a7} liệt kê các thử nghiệm bổ sung: Food không dừng sớm (mục~\ref{section:5.1} và~\ref{section:5.2}), biến thể có ngưỡng bằng 0, phân bố trọng số (mục~\ref{section:5.2}), và Ali-Display không trùng lặp (mục~\ref{section:5.4}).
 
 \begin{table}[H]
 \centering
@@ -40,7 +40,7 @@ Gowalla & 12345 & 0,1189 & 0,1663 & 1980 & 2000 \\
 
 \begin{table}[H]
 \centering
-\caption{NDCG@20 theo nhiệt độ $T$ của hàm kích hoạt và seed}
+\caption{NDCG@20 theo nhiệt độ $T$ của hàm kích hoạt và seed, với điều kiện dừng sớm gốc}
 \label{tab:a2}
 \small
 \begin{tabular}{@{}lccccc@{}}
@@ -93,7 +93,7 @@ $\tau_s$ & V & K & V & K & V & K \\
 
 \begin{table}[H]
 \centering
-\caption{Kết quả softmax lấy mẫu với nhiệt độ được chọn theo từng seed}
+\caption[Kết quả softmax lấy mẫu theo từng seed]{Kết quả softmax lấy mẫu theo từng seed. Mức $\tau_s=3$ là lựa chọn tốt nhất trước khi mức 10 được bổ sung.}
 \label{tab:a4}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
@@ -104,14 +104,113 @@ $\tau_s$ & V & K & V & K & V & K \\
 Ali-Display & 10 & 12345 & 0,0658 & 0,1205 & 360 & 560 \\
  &  & 1 & 0,0659 & 0,1213 & 300 & 500 \\
  &  & 2 & 0,0651 & 0,1199 & 300 & 500 \\
+ & 3 & 1 & 0,0644 & 0,1193 & 180 & 380 \\
+ &  & 2 & 0,0637 & 0,1178 & 160 & 360 \\
 \midrule
 Epinions & 10 & 12345 & 0,0586 & 0,0948 & 1220 & 1420 \\
  &  & 1 & 0,0594 & 0,0949 & 1740 & 1940 \\
  &  & 2 & 0,0590 & 0,0951 & 1580 & 1780 \\
+ & 3 & 1 & 0,0564 & 0,0899 & 720 & 920 \\
+ &  & 2 & 0,0566 & 0,0906 & 520 & 720 \\
 \midrule
 Food & 0,1 & 12345 & 0,0290 & 0,0473 & 820 & 1020 \\
  &  & 1 & 0,0251 & 0,0428 & 120 & 320 \\
  &  & 2 & 0,0253 & 0,0436 & 40 & 240 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả trên Food khi không dừng sớm (mọi lượt chạy đủ 2000 epoch)}
+\label{tab:a5}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$T$ & \textbf{Seed} & \textbf{NDCG@20} & \textbf{Recall@20} & \textbf{Epoch tốt nhất} \\
+\midrule
+1 & 12345 & 0,0312 & 0,0508 & 2000 \\
+ & 1 & 0,0311 & 0,0506 & 1980 \\
+ & 2 & 0,0311 & 0,0507 & 2000 \\
+ & 3 & 0,0312 & 0,0508 & 2000 \\
+ & 4 & 0,0310 & 0,0503 & 2000 \\
+\midrule
+0,25 & 12345 & 0,0295 & 0,0485 & 2000 \\
+ & 1 & 0,0291 & 0,0477 & 1800 \\
+ & 2 & 0,0291 & 0,0476 & 1940 \\
+\midrule
+0,5 & 12345 & 0,0305 & 0,0496 & 2000 \\
+ & 1 & 0,0302 & 0,0490 & 2000 \\
+ & 2 & 0,0301 & 0,0493 & 1980 \\
+\midrule
+2 & 12345 & 0,0313 & 0,0507 & 1900 \\
+ & 1 & 0,0310 & 0,0502 & 1900 \\
+ & 2 & 0,0312 & 0,0506 & 2000 \\
+\midrule
+$\infty$ & 12345 & 0,0310 & 0,0504 & 1960 \\
+ & 1 & 0,0312 & 0,0505 & 2000 \\
+ & 2 & 0,0312 & 0,0506 & 1960 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption[Kết quả của các biến thể trên ba bộ dữ liệu nhỏ]{Kết quả của các biến thể với điều kiện dừng sớm gốc. Ali-Display$^*$ là phiên bản không có cặp trùng lặp.}
+\label{tab:a6}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Dữ liệu} & \textbf{Biến thể} & \textbf{Seed} & \textbf{NDCG@20} & \textbf{Recall@20} & \textbf{Epoch tốt nhất} & \textbf{Epoch dừng} \\
+\midrule
+Ali-Display & Ngưỡng bằng 0 & 12345 & 0,0673 & 0,1246 & 580 & 780 \\
+ &  & 1 & 0,0671 & 0,1249 & 980 & 1180 \\
+ &  & 2 & 0,0662 & 0,1234 & 800 & 1000 \\
+\midrule
+Epinions & Ngưỡng bằng 0 & 12345 & 0,0536 & 0,0886 & 1460 & 1660 \\
+ &  & 1 & 0,0545 & 0,0894 & 1780 & 1980 \\
+ &  & 2 & 0,0535 & 0,0880 & 1500 & 1700 \\
+\midrule
+Food & Ngưỡng bằng 0 & 12345 & 0,0304 & 0,0493 & 1920 & 2000 \\
+ &  & 1 & 0,0295 & 0,0485 & 1660 & 1860 \\
+ &  & 2 & 0,0295 & 0,0484 & 1460 & 1660 \\
+\midrule
+Ali-Display$^*$ & Mô hình gốc & 12345 & 0,0741 & 0,1397 & 920 & 1120 \\
+ &  & 1 & 0,0737 & 0,1387 & 800 & 1000 \\
+ &  & 2 & 0,0737 & 0,1402 & 760 & 960 \\
+\midrule
+Ali-Display$^*$ & Hằng số & 12345 & 0,0742 & 0,1398 & 920 & 1120 \\
+ &  & 1 & 0,0734 & 0,1379 & 800 & 1000 \\
+ &  & 2 & 0,0732 & 0,1379 & 820 & 1020 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption[Phân bố trọng số chú ý sau huấn luyện]{Phân bố trọng số $\omega(s_{ui}-\bul)$ trên các cạnh huấn luyện tại epoch tốt nhất (seed 12345). Độ phân tán là tỉ số giữa độ lệch chuẩn và trung bình của trọng số trong từng người dùng, lấy trung bình trên các người dùng có ít nhất hai láng giềng.}
+\label{tab:a7}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Dữ liệu} & \textbf{Tầng} & \textbf{Phân vị 5\%} & \textbf{25\%} & \textbf{Trung vị} & \textbf{Trung bình} & \textbf{Độ phân tán} & \textbf{TB} $s_{ui}$ & \textbf{TB} $\bul$ \\
+\midrule
+Ali-Display & 1 & 0,979 & 0,996 & 0,999 & 0,996 & 0,5\pct & 0,60 & 0,67 \\
+ & 2 & 0,968 & 0,992 & 0,998 & 0,993 & 0,9\pct & 0,58 & 0,67 \\
+ & 3 & 0,986 & 0,997 & 0,999 & 0,997 & 0,4\pct & 0,58 & 0,64 \\
+ & 4 & 0,976 & 0,994 & 0,998 & 0,994 & 0,6\pct & 0,54 & 0,60 \\
+\midrule
+Epinions & 1 & 0,957 & 0,990 & 0,998 & 0,991 & 1,0\pct & 0,47 & 0,64 \\
+ & 2 & 0,954 & 0,988 & 0,996 & 0,989 & 1,5\pct & 0,45 & 0,63 \\
+ & 3 & 0,972 & 0,993 & 0,998 & 0,993 & 0,8\pct & 0,45 & 0,58 \\
+ & 4 & 0,966 & 0,992 & 0,997 & 0,991 & 0,9\pct & 0,39 & 0,51 \\
+\midrule
+Food & 1 & 0,914 & 0,978 & 0,993 & 0,981 & 2,1\pct & 0,29 & 0,51 \\
+ & 2 & 0,915 & 0,976 & 0,993 & 0,980 & 2,2\pct & 0,34 & 0,52 \\
+ & 3 & 0,895 & 0,982 & 0,995 & 0,976 & 1,9\pct & 0,32 & 0,38 \\
+ & 4 & 0,735 & 0,904 & 0,986 & 0,938 & 1,2\pct & 0,26 & 0,34 \\
 \bottomrule
 \end{tabular}
 \end{table}

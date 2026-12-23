@@ -1,18 +1,20 @@
 \documentclass[../DoAn.tex]{subfiles}
 \begin{document}
-Phụ lục này cung cấp thông tin để chạy lại các thử nghiệm. Mã nguồn gốc của TopKGAT được công bố tại \url{https://github.com/StupidThree/TopKGAT}. Phần mở rộng của báo cáo giữ nguyên hành vi mặc định và chỉ thêm các tuỳ chọn trong Bảng~\ref{tab:flags}.
+Phụ lục này cung cấp thông tin để chạy lại các thử nghiệm. Mã nguồn gốc của TopKGAT được công bố tại \url{https://github.com/StupidThree/TopKGAT}. Phần mở rộng của báo cáo được lưu tại \url{https://github.com/ManTD2003/web-mining}, thư mục \path{TopKGAT}. Phần này giữ nguyên hành vi mặc định và chỉ thêm các tuỳ chọn trong Bảng~\ref{tab:flags}.
 
 \begin{table}[H]
 \centering
 \caption{Các tuỳ chọn được bổ sung vào mã nguồn gốc}
 \label{tab:flags}
 \small
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.05}
 \begin{tabular}{@{}llp{7.6cm}@{}}
 \toprule
 \textbf{Tuỳ chọn} & \textbf{Mặc định} & \textbf{Ý nghĩa} \\
 \midrule
 \texttt{-{}-omega\_temp} & 1 & Nhiệt độ $T$ trong $\omega(x/T)$; giá trị \texttt{inf} cho hằng số 1 \\
+\texttt{-{}-beta\_zero} & 0 & Giá trị 1 cố định ngưỡng $\bul$ bằng 0 \\
+\texttt{-{}-omega\_stats} & 0 & Giá trị 1 in phân bố trọng số tại mỗi epoch tốt nhất mới \\
 \texttt{-{}-loss} & \texttt{bpr} & Hàm mất mát: \texttt{bpr} hoặc \texttt{ssm} (softmax lấy mẫu) \\
 \texttt{-{}-ssm\_tau} & 1 & Nhiệt độ $\tau_s$ của softmax lấy mẫu \\
 \texttt{-{}-ssm\_neg} & 64 & Số mẫu âm cho mỗi người dùng \\
@@ -34,8 +36,8 @@ python -u code/main.py --data=Food --TopKformer_layers=4 \
 \end{verbatim}
 }
 
-Để thay hàm kích hoạt bằng hằng số, thêm tuỳ chọn \texttt{-{}-omega\_temp=inf}. Để thay hàm mất mát, thêm \texttt{-{}-loss=ssm} và \texttt{-{}-ssm\_tau=0.1}. Các bộ dữ liệu khác dùng số tầng, tốc độ học và hệ số điều chuẩn trong Bảng~\ref{tab:config}.
+Để thay hàm kích hoạt bằng hằng số, thêm tuỳ chọn \texttt{-{}-omega\_temp=inf}. Để bỏ dừng sớm, đặt \texttt{-{}-stopping\_step=1000}. Để thay hàm mất mát, thêm \texttt{-{}-loss=ssm} và \texttt{-{}-ssm\_tau=0.1}. Các bộ dữ liệu khác dùng số tầng, tốc độ học và hệ số điều chuẩn trong Bảng~\ref{tab:config}.
 
-Toàn bộ thử nghiệm được chạy bằng tập lệnh \path{experiments/run_experiments.next.sh}, và các bảng tổng hợp được sinh bằng \path{experiments/summarize.py}.
+Trong thư mục \path{experiments}, tập lệnh \path{run_experiments.next.sh} chạy các thử nghiệm ở Bảng~\ref{tab:a1}--\ref{tab:a4}, còn \path{run_experiments_2.sh} chạy các thử nghiệm ở Bảng~\ref{tab:a5}--\ref{tab:a7}.
 
 \end{document}

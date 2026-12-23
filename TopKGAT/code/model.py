@@ -74,7 +74,30 @@ class Model(nn.Module):
 
     @property
     def beta_value(self):
+        if args.beta_zero:
+            return torch.zeros_like(self.TopKformer_beta.weight)
         return F.tanh(self.TopKformer_beta.weight)
+
+    @torch.no_grad()
+    def print_omega_stats(self):
+        # Distribution over training edges of cos, omega, and the per-user spread of omega among neighbours.
+        u, i, n = self.dataset.train_user, self.dataset.train_item, self.dataset.num_users
+        x = torch.cat([self.embedding_user.weight, self.embedding_item.weight])
+        for l in range(args.TopKformer_layers):
+            beta = self.beta_value[:, l]
+            z = F.normalize(x)
+            cos = (z[u]*z[n+i]).sum(1)
+            w = self.TopKformer.omega((cos-beta[u])/args.omega_temp)
+            srt = w.sort()[0]
+            q = [srt[int(p*(len(srt)-1))].item() for p in (0.05, 0.25, 0.5, 0.75, 0.95)]
+            d = self.dataset.du.float()
+            m1 = torch.zeros(n, device=w.device).index_add(0, u, w)/d.clamp(min=1)
+            m2 = torch.zeros(n, device=w.device).index_add(0, u, w*w)/d.clamp(min=1)
+            cv = ((m2-m1*m1).clamp(min=0).sqrt()/m1.clamp(min=1e-12))[d >= 2]
+            print(f'  Omega Stats: layer={l+1} q05={q[0]:.4f} q25={q[1]:.4f} q50={q[2]:.4f} q75={q[3]:.4f} q95={q[4]:.4f} '
+                  f'mean={w.mean():.4f} user_cv={cv.mean():.4f} cos_mean={cos.mean():.4f} cos_std={cos.std():.4f} '
+                  f'beta_mean={beta.mean():.4f} beta_std={beta.std():.4f}')
+            x = self.TopKformer(x, beta)
 
     def similarity_func(self, user_emb, item_emb):
         if user_emb.shape[1] == 1 and item_emb.shape[0] == 1:
@@ -137,6 +160,8 @@ class Model(nn.Module):
         if valid_ndcg[-1] > self.best_valid_ndcg:
             self.best_valid_ndcg, self.best_epoch = valid_ndcg[-1], epoch
             self.test_func(epoch)
+            if args.omega_stats:
+                self.print_omega_stats()
 
     def test_func(self, epoch):
         self.test_pre, self.test_recall, self.test_ndcg = self.evaluate(self.dataset.test_batch, self.dataset.test_degree)
