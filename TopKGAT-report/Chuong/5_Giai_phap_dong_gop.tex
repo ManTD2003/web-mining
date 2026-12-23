@@ -69,7 +69,7 @@ Bảng~\ref{tab:seed} và Hình~\ref{fig:seed} cho thấy hai tình huống trá
   \nextgroupplot[title={Mô hình gốc ($\omega=4\sigma'$)}, ylabel={NDCG@20 $\times\,100$ (validation)}]
     \foreach \s in {1,2,3,4} {\addplot[ccam, semithick] table[x=epoch,y=ndcg] {Hinhve/data/food_goc_s\s.dat};}
     \addplot[cxanh, very thick] table[x=epoch,y=ndcg] {Hinhve/data/food_goc_s12345.dat};
-    \addplot[only marks, mark=*, mark size=1.8pt, ccam] coordinates {(1220,2.4549) (1220,2.4780) (1160,2.5016) (300,2.2346)};
+    \addplot[only marks, mark=*, mark size=1.8pt, ccam] coordinates {(1220,2.4801) (1220,2.4821) (1160,2.4953) (300,2.2335)};
     \node[font=\scriptsize, anchor=west] at (axis cs:330,2.205) {seed 3 dừng ở epoch 300};
     \node[font=\scriptsize, anchor=north west, align=left] at (axis cs:1150,2.44) {seed 1, 2, 4 dừng\\ở epoch\\1160--1220};
     \node[font=\scriptsize, anchor=south east] at (axis cs:1700,2.61) {seed 12345};
@@ -204,15 +204,19 @@ Tổng số dòng tương tác & 173.111 & 301.378 & 456.925 & 1.753.362 \\
 Số cặp phân biệt & 162.529 & 301.378 & 456.925 & 1.753.362 \\
 Dòng kiểm tra trùng tập huấn luyện & 3.023 & 0 & 0 & 0 \\
 Tổng số dòng kiểm tra & 34.622 & 60.274 & 91.385 & 350.672 \\
-Người dùng có dưới 5 tương tác & 161 & 1.473 & 436 & 0 \\
-Item có dưới 5 tương tác & 123 & 2.240 & 489 & 0 \\
+Người dùng có 1--4 tương tác & 161 & 1.473 & 436 & 0 \\
+Item có 1--4 tương tác & 123 & 2.240 & 489 & 0 \\
+Người dùng không có tương tác & 0 & 8 & 15 & 0 \\
+Item không có tương tác & 0 & 138 & 3 & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Bảng~\ref{tab:audit} cho thấy hai điểm khác với mô tả. Thứ nhất, Ali-Display chứa các cặp người dùng--item lặp lại, và phép chia ngẫu nhiên đã đưa một số bản sao vào cả hai tập: 3.023 dòng, tương đương 8,7\pct{} tập kiểm tra, đã xuất hiện trong tập huấn luyện. Mã nguồn loại mọi item trong tập huấn luyện khỏi danh sách gợi ý, nên các cặp này không bao giờ được tính là gợi ý đúng. Hệ quả là giá trị tuyệt đối của các độ đo trên Ali-Display thấp hơn so với khi loại trùng trước. So sánh tương đối giữa các phương pháp nhiều khả năng không bị thiên lệch, với điều kiện mọi phương pháp dùng chung dữ liệu và cách đánh giá.
+Bảng~\ref{tab:audit} cho thấy ba điểm khác với mô tả. Thứ nhất, Ali-Display chứa các cặp người dùng--item lặp lại, và phép chia ngẫu nhiên đã đưa một số bản sao vào cả hai tập: 3.023 dòng, tương đương 8,7\pct{} tập kiểm tra, đã xuất hiện trong tập huấn luyện. Mã nguồn loại mọi item trong tập huấn luyện khỏi danh sách gợi ý, nên các cặp này không bao giờ được tính là gợi ý đúng. Hệ quả là giá trị tuyệt đối của các độ đo trên Ali-Display thấp hơn so với khi loại trùng trước. So sánh tương đối giữa các phương pháp nhiều khả năng không bị thiên lệch, với điều kiện mọi phương pháp dùng chung dữ liệu và cách đánh giá.
 
-Thứ hai, Epinions, Food và Ali-Display vẫn chứa các nút có dưới 5 tương tác phân biệt, chỉ Gowalla thoả mãn hoàn toàn tiêu chí 5-core. Với Ali-Display, nguyên nhân là các cặp trùng lặp được tính nhiều lần: nếu đếm cả bản sao, mọi nút đều có ít nhất 6 tương tác. Với Epinions và Food, dữ liệu không có cặp trùng, nên có thể bước lọc chỉ được thực hiện một lần thay vì lặp đến khi ổn định, hoặc được thực hiện trước một bước xử lý khác. Điểm này không ảnh hưởng đến kết quả đã báo cáo, nhưng cần lưu ý khi so sánh với các công trình dùng cùng tên bộ dữ liệu.
+Thứ hai, Epinions, Food và Ali-Display vẫn chứa các nút có dưới 5 tương tác phân biệt, chỉ Gowalla thoả mãn hoàn toàn tiêu chí 5-core. Với Ali-Display, nguyên nhân là các cặp trùng lặp được tính nhiều lần: nếu đếm cả bản sao, mọi nút đều có ít nhất 6 tương tác. Với Epinions và Food, dữ liệu không có cặp trùng, nên có thể bước lọc chỉ được thực hiện một lần thay vì lặp đến khi ổn định, hoặc được thực hiện trước một bước xử lý khác.
+
+Thứ ba, số người dùng và số item công bố của Epinions và Food lớn hơn số thực sự xuất hiện trong dữ liệu. Epinions chỉ có 17.885 người dùng và 17.521 item có tương tác, so với 17.893 và 17.659 trong Bảng~\ref{tab:data}; với Food, các số này là 14.367 và 31.285, so với 14.382 và 31.288. Hai điểm sau không ảnh hưởng đến so sánh trong báo cáo, vì mọi lần chạy dùng chung dữ liệu, nhưng cần lưu ý khi đối chiếu với các công trình dùng cùng tên bộ dữ liệu.
 
 \section{Thảo luận và hạn chế}
 \label{section:5.5}

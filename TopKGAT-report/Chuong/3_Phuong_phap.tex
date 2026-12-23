@@ -48,7 +48,7 @@ Khó khăn thứ nhất là tập $\RK$ được xác định qua phép sắp x�
   \beta_u^K=\inf\{s_{ui}: i\in\RK\}.
   \label{eq:quantile}
 \end{equation}
-Khi không có điểm trùng nhau, item $i$ thuộc danh sách Top-K khi và chỉ khi $s_{ui}\ge\beta_u^K$. Thật vậy, mọi item trong danh sách có điểm không thấp hơn điểm nhỏ nhất của danh sách, còn mọi item ngoài danh sách có điểm thấp hơn item cuối cùng được chọn. Nhờ vậy, điều kiện về thứ hạng, vốn phụ thuộc vào toàn bộ các item khác, được thay bằng một phép so sánh giữa điểm của item và một con số duy nhất. Số item đúng trong danh sách trở thành
+Xét các item chưa tương tác $i\in\I\setminus\Nu$, tức những item được đưa vào xếp hạng theo~\eqref{eq:topk}. Khi không có điểm trùng nhau, một item như vậy thuộc danh sách Top-K khi và chỉ khi $s_{ui}\ge\beta_u^K$. Thật vậy, mọi item trong danh sách có điểm không thấp hơn điểm nhỏ nhất của danh sách, còn mọi item được xếp hạng nhưng nằm ngoài danh sách có điểm thấp hơn item cuối cùng được chọn. Nhờ vậy, điều kiện về thứ hạng, vốn phụ thuộc vào toàn bộ các item khác, được thay bằng một phép so sánh giữa điểm của item và một con số duy nhất. Vì $\Tu$ chỉ gồm các item chưa tương tác khi huấn luyện, số item đúng trong danh sách trở thành
 \begin{equation}
   |\RK\cap\Tu|=\sum_{i\in\Tu}\mathbb{I}(s_{ui}\ge\beta_u^K).
   \label{eq:indicator}
@@ -94,33 +94,6 @@ Cái giá của phép làm trơn là sai số. Đặt $x=s_{ui}-\beta_u^K$, từ
   \label{eq:smootherr}
 \end{equation}
 Sai số lớn nhất bằng $1/2$ tại ngưỡng và giảm theo hàm mũ khi điểm rời xa ngưỡng; để sai số nhỏ hơn 0,05 cần $|x|>\ln19\approx2{,}94$. Như vậy, công thức~\eqref{eq:smooth} chỉ gần với Precision@K khi điểm số trải trên một khoảng đủ rộng so với 1. Nhận xét này trở nên quan trọng ở mục~\ref{section:3.6}, vì trong mã nguồn $|x|$ luôn nhỏ hơn 2.
-
-\subsection{Ví dụ minh hoạ}
-\label{section:3.2.ex}
-Để thấy rõ tác dụng của hai phép thay thế, xét lại người dùng trong Hình~\ref{fig:bipartite} với $K=4$ và ba item đúng ở hạng 1, 3 và 6. Bảng~\ref{tab:example} gán cho chín item các điểm số giả định. Item hạng 4 có điểm 0,8 nên $\beta_u^K=0{,}8$.
-
-\begin{table}[H]
-\centering
-\caption[Ví dụ làm trơn Precision@4 cho một người dùng]{Ví dụ làm trơn Precision@4 cho một người dùng (điểm số giả định; $\heartsuit$ là item đúng)}
-\label{tab:example}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}lccccccccc@{}}
-\toprule
-\textbf{Hạng} & 1\,$\heartsuit$ & 2 & 3\,$\heartsuit$ & 4 & 5 & 6\,$\heartsuit$ & 7 & 8 & 9 \\
-\midrule
-$s_{ui}$ & 2,6 & 2,1 & 1,4 & 0,8 & 0,5 & 0,3 & $-$0,4 & $-$1,0 & $-$1,9 \\
-$x=s_{ui}-\beta_u^K$ & 1,8 & 1,3 & 0,6 & 0 & $-$0,3 & $-$0,5 & $-$1,2 & $-$1,8 & $-$2,7 \\
-$\mathbb{I}(x\ge0)$ & 1 & 1 & 1 & 1 & 0 & 0 & 0 & 0 & 0 \\
-$\sigma(x)$ & 0,86 & 0,79 & 0,65 & 0,50 & 0,43 & 0,38 & 0,23 & 0,14 & 0,06 \\
-$\sigma'(x)$ & 0,12 & 0,17 & 0,23 & 0,25 & 0,24 & 0,24 & 0,18 & 0,12 & 0,06 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Giá trị chính xác là Precision@4 $=2/4=0{,}50$, vì chỉ item hạng 1 và hạng 3 vượt ngưỡng. Giá trị làm trơn là $(0{,}86+0{,}65+0{,}38)/4\approx0{,}47$, khá gần giá trị đúng. Khác biệt nằm ở phản ứng với thay đổi nhỏ. Nếu điểm của item hạng 6 tăng từ 0,3 lên 0,4, Precision@4 vẫn giữ nguyên vì item này chưa vào danh sách, nên độ đo gốc không cho biết đây là một thay đổi có lợi. Giá trị làm trơn thì tăng, và mức tăng tỉ lệ với $\sigma'(x)$.
-
-Hàng cuối của bảng còn cho thấy thứ tự ưu tiên giữa các item đúng. Item hạng 6 có $\sigma'=0{,}24$, gần gấp đôi item hạng 1 ($0{,}12$), dù item hạng 1 giống người dùng hơn nhiều. Lý do là item hạng 1 đã ở trong danh sách, còn item hạng 6 chỉ cần tăng hơn 0,5 điểm là vượt ngưỡng và nâng Precision@4 lên 0,75.
 
 \subsection{Hàm mục tiêu trên toàn đồ thị}
 \label{section:3.2.3}
@@ -184,6 +157,7 @@ Vai trò của $\z_u$ và $\z_i$ trong tích vô hướng là như nhau, nên v�
 Hai công thức dùng chung một hệ số trên mỗi cạnh. Ở chiều item, ngưỡng vẫn là $\beta_u$ của từng người dùng láng giềng, không có ngưỡng riêng cho item, vì danh sách Top-K chỉ được định nghĩa cho người dùng.
 
 \subsection{Chuẩn hoá hệ số và công thức tổng quát}
+\label{section:3.3.3}
 Thay~\eqref{eq:gradu} vào~\eqref{eq:ascent} rồi gom các số hạng chứa $\z_u^{(l)}$:
 \begin{equation}
   \z_u^{(l+1)}=(1-2\tau\lambda)\,\z_u^{(l)}+\tau\sum_{i\in\Nu}\frac{\sigma'\big(\z_u^{(l)\top}\z_i^{(l)}-\beta_u\big)}{\sqd}\,\z_i^{(l)}.
@@ -194,6 +168,8 @@ Do $\max\sigma'=1/4$, các trọng số ở đây khá nhỏ. Bài báo đặt $
   \z_u^{(l+1)}=(1-\tau\lambda)\,\z_u^{(l)}+\tau\sum_{i\in\Nu}\frac{\omega\big(\z_u^{(l)\top}\z_i^{(l)}-\bul\big)}{\sqd}\,\z_i^{(l)}.
   \label{eq:general}
 \end{equation}
+Phụ lục A.1 của bài báo trình bày bước này gọn hơn: các đạo hàm trung gian không ghi hệ số $1/\sqd$ và hệ số 2 của số hạng điều chuẩn, còn hằng số 4 xuất hiện khi chuyển từ $\sigma'$ sang $\omega$ mà không kèm giải thích. Phép đổi tham số ở trên là phần báo cáo bổ sung để công thức cuối khớp chính xác với gradient.
+
 Ở bước này, ngưỡng $\beta_u$ được thay bằng tham số học được $\bul$, riêng cho từng người dùng và từng tầng. Công thức có hai phần: phần thứ nhất giữ lại một tỉ lệ $1-\tau\lambda$ của vector cũ, giống kết nối tắt (residual) trong các mạng sâu; phần thứ hai đưa thông tin mới từ láng giềng vào.
 
 \subsection{Công thức của một tầng}
@@ -430,7 +406,7 @@ trong khi mã nguồn vẫn tổng hợp trực tiếp $\z_i$. Đạo hàm đún
 
 Thứ hai, ngưỡng được tính bằng $\bul=\tanh(\Theta_{u,l})\in(-1,1)$ để cùng thang với cosine. Hệ quả là $s_{ui}-\bul$ luôn nằm trong khoảng $(-2,2)$, nơi hàm $\omega$ chỉ thay đổi từ 0,42 đến 1. Hàm dạng chuông trong thực tế phẳng hơn nhiều so với Hình~\ref{fig:omega}. Phép làm trơn cũng thô hơn: theo~\eqref{eq:smootherr}, khi $|x|<2$ sai số so với hàm chỉ thị luôn lớn hơn 0,11. Mục~\ref{section:5.2} phân tích kỹ hệ quả này.
 
-Thứ ba, việc chọn $\tau=\lambda=1$ loại bỏ hoàn toàn vector của tầng trước. Theo~\eqref{eq:taylor}, bước tăng gradient chỉ bảo đảm làm tăng hàm mục tiêu khi độ dài bước đủ nhỏ; với lựa chọn này, không có bảo đảm lý thuyết rằng Precision@K tăng qua từng tầng.
+Thứ ba, việc chọn $\tau=\lambda=1$ loại bỏ hoàn toàn vector của tầng trước. Theo phép đổi tham số ở mục~\ref{section:3.3.3}, lựa chọn này ứng với độ dài bước bằng 4 và hệ số điều chuẩn bằng $1/8$ trong công thức gốc~\eqref{eq:substitute}. Trong khi đó, theo~\eqref{eq:taylor}, bước tăng gradient chỉ bảo đảm làm tăng hàm mục tiêu khi độ dài bước đủ nhỏ. Do vậy, không có bảo đảm lý thuyết rằng Precision@K tăng qua từng tầng.
 
 Thứ tư, giá trị $K$ không xuất hiện ở bất kỳ đâu trong kiến trúc hay hàm mất mát, mà chỉ được dùng khi đánh giá. Ngưỡng $\bul$ được học tự do và không bị ràng buộc với điểm của item đứng thứ $K$, nên mục tiêu Top-K chỉ được thể hiện một cách gián tiếp.
 
