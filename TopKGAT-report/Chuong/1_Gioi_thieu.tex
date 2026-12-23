@@ -17,7 +17,7 @@ Nếu kiến trúc mô hình được gắn trực tiếp với độ đo Top-K,
 \label{section:1.2}
 Các nghiên cứu hiện nay có thể chia thành ba nhóm theo mức độ gắn kết với mục tiêu xếp hạng. Nhóm thứ nhất dùng trọng số tổng hợp cố định theo cấu trúc đồ thị, tiêu biểu là LightGCN~\cite{he2020lightgcn}; các mô hình này gọn và hiệu quả nhưng coi mọi láng giềng quan trọng như nhau, chỉ khác theo bậc. Nhóm thứ hai học trọng số bằng cơ chế chú ý, như GAT~\cite{velickovic2018gat} và NGAT4Rec~\cite{song2020ngat4rec}; trọng số linh hoạt hơn nhưng hàm chú ý được thiết kế cho bài toán đồ thị tổng quát. Nhóm thứ ba suy ra kiến trúc từ hàm mục tiêu xếp hạng, mở đầu là Rankformer~\cite{chen2025rankformer}; mục tiêu được dùng là so sánh từng cặp trên toàn bộ danh sách, nên chưa tập trung vào phần Top-K.
 
-Hạn chế chung là chưa có kiến trúc nào trong ba nhóm được suy ra trực tiếp từ một độ đo Top-K. TopKGAT~\cite{chen2026topkgat}, công bố tại hội nghị WWW 2026, đề xuất lời giải cho hạn chế này và được chọn làm đối tượng nghiên cứu của báo cáo. Bài báo công bố kết quả tốt nhất trên cả bốn bộ dữ liệu, nhưng để lại ba câu hỏi: kết quả có ổn định khi đổi hạt giống ngẫu nhiên hay không, hàm kích hoạt đặc trưng của mô hình đóng góp bao nhiêu, và hàm mất mát dùng khi huấn luyện đã phù hợp với mục tiêu Top-K hay chưa.
+Hạn chế chung là chưa có kiến trúc nào trong ba nhóm được suy ra trực tiếp từ một độ đo Top-K. TopKGAT~\cite{chen2026topkgat}, công bố tại hội nghị WWW 2026, đề xuất lời giải cho hạn chế này và được chọn làm đối tượng nghiên cứu của báo cáo. Bài báo công bố kết quả tốt nhất trên cả bốn bộ dữ liệu, nhưng để lại ba câu hỏi: kết quả có ổn định khi đổi seed ngẫu nhiên (random seed) hay không, hàm kích hoạt đặc trưng của mô hình đóng góp bao nhiêu, và hàm mất mát dùng khi huấn luyện đã phù hợp với mục tiêu Top-K hay chưa.
 
 Từ đó, báo cáo đặt ra ba mục tiêu: (i) trình bày lại đầy đủ cơ sở toán học của TopKGAT và đối chiếu với mã nguồn do tác giả công bố; (ii) chạy lại mô hình để kiểm tra khả năng tái lập kết quả; và (iii) thiết kế các thử nghiệm bổ sung nhằm trả lời ba câu hỏi nêu trên.
 
@@ -29,7 +29,7 @@ Báo cáo đi theo hướng thiết kế kiến trúc từ hàm mục tiêu: tha
 
 Theo hướng trên, TopKGAT làm trơn Precision@K để độ đo này lấy đạo hàm được, sau đó coi mỗi bước tăng gradient là một tầng mạng. Kết quả là một mạng chú ý đồ thị có hàm kích hoạt dạng chuông và ngưỡng riêng cho từng người dùng. Phần tự thực hiện của báo cáo mở rộng mã nguồn gốc bằng các tuỳ chọn điều khiển hình dạng hàm kích hoạt và loại hàm mất mát, rồi chạy tổng cộng 84 lượt huấn luyện trên bốn bộ dữ liệu.
 
-Đóng góp chính của báo cáo gồm bốn điểm: (i) bản suy diễn chi tiết từ Precision@K đến công thức tầng mạng, kèm danh sách những chỗ mã nguồn khác với suy diễn; (ii) đánh giá độ ổn định với 5 hạt giống ngẫu nhiên, cho thấy kết luận của bài báo đứng vững trên ba bộ dữ liệu nhưng không ổn định trên Food; (iii) thử nghiệm thay hàm kích hoạt bằng hằng số, cho thấy hiệu năng gần như không đổi; và (iv) kiểm tra dữ liệu công bố, phát hiện các cặp tương tác trùng lặp giữa tập huấn luyện và tập kiểm tra của Ali-Display.
+Đóng góp chính của báo cáo gồm bốn điểm: (i) bản suy diễn chi tiết từ Precision@K đến công thức tầng mạng, kèm danh sách những chỗ mã nguồn khác với suy diễn; (ii) đánh giá độ ổn định với 5 seed ngẫu nhiên, cho thấy kết luận của bài báo đứng vững trên ba bộ dữ liệu nhưng không ổn định trên Food; (iii) thử nghiệm thay hàm kích hoạt bằng hằng số, cho thấy hiệu năng gần như không đổi; và (iv) kiểm tra dữ liệu công bố, phát hiện các cặp tương tác trùng lặp giữa tập huấn luyện và tập kiểm tra của Ali-Display.
 
 \section{Bố cục báo cáo}
 \label{section:1.4}
@@ -41,7 +41,7 @@ Chương~\ref{chapter:Methodology} trình bày phương pháp TopKGAT, từ bư�
 
 Chương~\ref{chapter:Experiment} mô tả thiết lập thực nghiệm, tổng hợp kết quả của bài báo theo bốn câu hỏi nghiên cứu và báo cáo kết quả chạy lại với cấu hình gốc.
 
-Chương~\ref{chapter:SolutionAndContribution} trình bày phần tự thực hiện của báo cáo, gồm ba nhóm thử nghiệm bổ sung về hạt giống ngẫu nhiên, hàm kích hoạt và hàm mất mát, cùng với việc kiểm tra dữ liệu công bố.
+Chương~\ref{chapter:SolutionAndContribution} trình bày phần tự thực hiện của báo cáo, gồm ba nhóm thử nghiệm bổ sung về seed ngẫu nhiên, hàm kích hoạt và hàm mất mát, cùng với việc kiểm tra dữ liệu công bố.
 
 Chương~\ref{chapter:conclusion} tổng kết các kết quả đạt được, nêu hạn chế và đề xuất hướng phát triển. Hai phụ lục cung cấp kết quả của từng lần chạy và hướng dẫn tái lập thực nghiệm.
 

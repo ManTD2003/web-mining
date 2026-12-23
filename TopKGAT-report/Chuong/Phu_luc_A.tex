@@ -4,12 +4,12 @@ Phụ lục này liệt kê kết quả trên tập kiểm tra của từng lầ
 
 \begin{table}[H]
 \centering
-\caption{Kết quả mô hình gốc theo từng hạt giống}
+\caption{Kết quả mô hình gốc theo từng seed}
 \label{tab:a1}
 \small
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-\textbf{Dữ liệu} & \textbf{Hạt giống} & \textbf{NDCG@20} & \textbf{Recall@20} & \textbf{Epoch tốt nhất} & \textbf{Epoch dừng} \\
+\textbf{Dữ liệu} & \textbf{Seed} & \textbf{NDCG@20} & \textbf{Recall@20} & \textbf{Epoch tốt nhất} & \textbf{Epoch dừng} \\
 \midrule
 Ali-Display & 12345 & 0,0687 & 0,1265 & 1220 & 1420 \\
  & 1 & 0,0688 & 0,1264 & 780 & 980 \\
@@ -40,7 +40,7 @@ Gowalla & 12345 & 0,1189 & 0,1663 & 1980 & 2000 \\
 
 \begin{table}[H]
 \centering
-\caption{NDCG@20 theo nhiệt độ $T$ của hàm kích hoạt và hạt giống}
+\caption{NDCG@20 theo nhiệt độ $T$ của hàm kích hoạt và seed}
 \label{tab:a2}
 \small
 \begin{tabular}{@{}lccccc@{}}
@@ -73,7 +73,7 @@ Gowalla & 1 & 0,1189 & 0,1185 & 0,1187 & 1853 \\
 
 \begin{table}[H]
 \centering
-\caption[Lựa chọn nhiệt độ của softmax lấy mẫu]{Lựa chọn nhiệt độ $\tau_s$ của softmax lấy mẫu với hạt giống 12345 (V: validation, K: kiểm tra)}
+\caption[Lựa chọn nhiệt độ của softmax lấy mẫu]{Lựa chọn nhiệt độ $\tau_s$ của softmax lấy mẫu với seed 12345 (V: validation, K: kiểm tra)}
 \label{tab:a3}
 \small
 \begin{tabular}{@{}ccccccc@{}}
@@ -93,13 +93,13 @@ $\tau_s$ & V & K & V & K & V & K \\
 
 \begin{table}[H]
 \centering
-\caption{Kết quả softmax lấy mẫu với nhiệt độ được chọn theo từng hạt giống}
+\caption{Kết quả softmax lấy mẫu với nhiệt độ được chọn theo từng seed}
 \label{tab:a4}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-\textbf{Dữ liệu} & $\tau_s$ & \textbf{Hạt giống} & \textbf{NDCG@20} & \textbf{Recall@20} & \textbf{Epoch tốt nhất} & \textbf{Epoch dừng} \\
+\textbf{Dữ liệu} & $\tau_s$ & \textbf{Seed} & \textbf{NDCG@20} & \textbf{Recall@20} & \textbf{Epoch tốt nhất} & \textbf{Epoch dừng} \\
 \midrule
 Ali-Display & 10 & 12345 & 0,0658 & 0,1205 & 360 & 560 \\
  &  & 1 & 0,0659 & 0,1213 & 300 & 500 \\

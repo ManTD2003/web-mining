@@ -1,7 +1,7 @@
 \documentclass[../DoAn.tex]{subfiles}
 \begin{document}
 
-Chương~\ref{chapter:Methodology} đã trình bày cơ sở của TopKGAT. Chương này đánh giá mô hình bằng thực nghiệm. Mục~\ref{section:4.1} mô tả thiết lập. Các mục từ~\ref{section:4.2} đến~\ref{section:4.5} tổng hợp và nhận xét kết quả của bài báo theo bốn câu hỏi nghiên cứu: so sánh với phương pháp khác (RQ1), vai trò từng thành phần (RQ2), ảnh hưởng của số tầng (RQ3) và ý nghĩa của ngưỡng (RQ4). Mục~\ref{section:4.6} báo cáo kết quả tự chạy lại.
+Chương~\ref{chapter:Methodology} đã trình bày cơ sở của TopKGAT. Chương này đánh giá mô hình bằng thực nghiệm. Mục~\ref{section:4.1} mô tả thiết lập. Các mục từ~\ref{section:4.2} đến~\ref{section:4.5} tổng hợp và nhận xét kết quả của bài báo theo bốn câu hỏi nghiên cứu: so sánh với phương pháp khác, vai trò từng thành phần, ảnh hưởng của số tầng và ý nghĩa của ngưỡng. Mục~\ref{section:4.6} báo cáo kết quả tự chạy lại.
 
 \section{Thiết lập thực nghiệm}
 \label{section:4.1}
@@ -55,9 +55,9 @@ Gowalla     & 3 & $10^{-1}$ & 0 & 464 \\
 \end{tabular}
 \end{table}
 
-Các lần chạy thực hiện trên máy có CPU Intel Core i9-10900K, RAM 125 GB và GPU NVIDIA GeForce RTX 3080 10 GB, với Python 3.9 và PyTorch 2.2.2. Thời gian trong Bảng~\ref{tab:config} là của một lần chạy với hạt giống mặc định, gồm cả đọc dữ liệu và đánh giá. Do giới hạn bộ nhớ GPU, Gowalla được chạy với kỹ thuật tính lại giá trị trung gian khi lan truyền ngược (gradient checkpointing); kỹ thuật này làm tăng thời gian chạy nhưng không thay đổi phép tính của mô hình.
+Các lần chạy thực hiện trên máy có CPU Intel Core i9-10900K, RAM 125 GB và GPU NVIDIA GeForce RTX 3080 10 GB, với Python 3.9 và PyTorch 2.2.2. Thời gian trong Bảng~\ref{tab:config} là của một lần chạy với seed mặc định, gồm cả đọc dữ liệu và đánh giá. Do giới hạn bộ nhớ GPU, Gowalla được chạy với kỹ thuật tính lại giá trị trung gian khi lan truyền ngược (gradient checkpointing); kỹ thuật này làm tăng thời gian chạy nhưng không thay đổi phép tính của mô hình.
 
-\section{So sánh với các phương pháp hiện có (RQ1)}
+\section{So sánh với các phương pháp hiện có}
 \label{section:4.2}
 
 \begin{table}[H]
@@ -93,7 +93,7 @@ Theo Bảng~\ref{tab:rq1}, TopKGAT đạt kết quả tốt nhất ở cả tám
 
 Hai nhận xét khác cũng đáng chú ý. GAT nguyên bản kém MF ở ba trong bốn bộ dữ liệu, cho thấy cơ chế chú ý không tự động có lợi cho hệ gợi ý. Các mô hình có phạm vi chú ý toàn cục cũng không vượt trội một cách nhất quán: MGFormer và Rankformer kém LightGCN trên Food và Gowalla. Phương pháp tốt nhì ở mọi cột đều thuộc nhóm không dùng cơ chế chú ý.
 
-\section{Vai trò của từng thành phần (RQ2)}
+\section{Vai trò của từng thành phần}
 \label{section:4.3}
 Bài báo thay lần lượt hai thành phần của TopKGAT bằng thành phần tương ứng của GAT: hàm $\omega$ được thay bằng softmax, còn ngưỡng $\beta$ được đặt bằng 0.
 
@@ -119,7 +119,7 @@ Bảng~\ref{tab:rq2} cho thấy việc thay $\omega$ bằng softmax làm hiệu 
 
 Tuy nhiên, thử nghiệm này so sánh $\omega$ với softmax, một lựa chọn mà bài báo đã nhận định là không phù hợp cho hệ gợi ý. So sánh với hằng số, tức cách làm của LightGCN, chưa được thực hiện. Vì vậy Bảng~\ref{tab:rq2} chứng tỏ softmax gây hại, nhưng chưa chứng tỏ hàm dạng chuông có lợi. Mục~\ref{section:5.2} bổ sung thử nghiệm còn thiếu này.
 
-\section{Ảnh hưởng của số tầng (RQ3)}
+\section{Ảnh hưởng của số tầng}
 \label{section:4.4}
 
 \begin{figure}[H]
@@ -131,7 +131,7 @@ Tuy nhiên, thử nghiệm này so sánh $\omega$ với softmax, một lựa ch�
 
 Hình~\ref{fig:layers} cho thấy một xu hướng chung: hiệu năng tăng khi thêm tầng, đạt đỉnh rồi giảm. Gowalla đạt đỉnh ở $L=3$; Ali-Display và Food đạt đỉnh ở $L=4$; Epinions có kết quả gần như bằng nhau ở $L=3$ và $L=4$. Khi có ít tầng, mỗi nút chỉ nhận thông tin từ các láng giềng gần nên chưa khai thác được tín hiệu cộng tác bậc cao. Khi có quá nhiều tầng, hiện tượng làm trơn quá mức và nhiễu từ các nút ở xa làm hiệu năng giảm. Mức giảm ở $L=5$ rõ nhất trên Gowalla, từ khoảng 0,119 xuống khoảng 0,092.
 
-\section{Ý nghĩa của ngưỡng học được (RQ4)}
+\section{Ý nghĩa của ngưỡng học được}
 \label{section:4.5}
 Để hiểu mô hình học được gì, bài báo tính thứ hạng trung bình của $\bul$ trong dãy điểm của các item. Thứ hạng này cho biết tầng $l$ đang tập trung vào vùng nào của danh sách.
 
@@ -155,11 +155,11 @@ Hình~\ref{fig:betaepoch} cho thấy thứ hạng của ngưỡng ở mọi tầ
 
 \section{Kết quả chạy lại với cấu hình gốc}
 \label{section:4.6}
-Bảng~\ref{tab:rerun} so sánh số liệu công bố với kết quả chạy lại bằng mã nguồn, cấu hình và hạt giống mặc định (12345) của tác giả.
+Bảng~\ref{tab:rerun} so sánh số liệu công bố với kết quả chạy lại bằng mã nguồn, cấu hình và seed mặc định (12345) của tác giả.
 
 \begin{table}[H]
 \centering
-\caption{Kết quả chạy lại với hạt giống mặc định so với bài báo}
+\caption{Kết quả chạy lại với seed mặc định so với bài báo}
 \label{tab:rerun}
 \small
 \renewcommand{\arraystretch}{1.2}
@@ -177,8 +177,8 @@ Gowalla     & 0,1189 & 0,1189 & 0,1660 & 0,1663 & 1980 \\
 \end{tabular}
 \end{table}
 
-Sai khác lớn nhất chỉ là 0,0002 với NDCG@20 và 0,0005 với Recall@20, nên có thể kết luận số liệu công bố của TopKGAT tái lập được với hạt giống mặc định. Trên Food và Gowalla, epoch tốt nhất nằm sát giới hạn 2000, cho thấy mô hình có thể chưa hội tụ hoàn toàn khi quá trình huấn luyện kết thúc. Chi tiết này liên quan trực tiếp đến kết quả ở mục~\ref{section:5.1}.
+Sai khác lớn nhất chỉ là 0,0002 với NDCG@20 và 0,0005 với Recall@20, nên có thể kết luận số liệu công bố của TopKGAT tái lập được với seed mặc định. Trên Food và Gowalla, epoch tốt nhất nằm sát giới hạn 2000, cho thấy mô hình có thể chưa hội tụ hoàn toàn khi quá trình huấn luyện kết thúc. Chi tiết này liên quan trực tiếp đến kết quả ở mục~\ref{section:5.1}.
 
-Tóm lại, theo số liệu công bố, TopKGAT vượt tám phương pháp so sánh trên cả bốn bộ dữ liệu, và kết quả này tái lập được với cấu hình gốc. Hai điểm còn bỏ ngỏ là độ ổn định khi đổi hạt giống và vai trò thực sự của hàm kích hoạt. Chương~\ref{chapter:SolutionAndContribution} trình bày các thử nghiệm nhằm làm rõ hai điểm này.
+Tóm lại, theo số liệu công bố, TopKGAT vượt tám phương pháp so sánh trên cả bốn bộ dữ liệu, và kết quả này tái lập được với cấu hình gốc. Hai điểm còn bỏ ngỏ là độ ổn định khi đổi seed và vai trò thực sự của hàm kích hoạt. Chương~\ref{chapter:SolutionAndContribution} trình bày các thử nghiệm nhằm làm rõ hai điểm này.
 
 \end{document}

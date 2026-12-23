@@ -1,22 +1,22 @@
 \documentclass[../DoAn.tex]{subfiles}
 \begin{document}
 
-Chương~\ref{chapter:Experiment} đã xác nhận số liệu của bài báo tái lập được với cấu hình gốc, nhưng còn bỏ ngỏ một số câu hỏi. Chương này trình bày phần tự thực hiện của báo cáo nhằm trả lời các câu hỏi đó. Mục~\ref{section:5.1} kiểm tra độ ổn định khi đổi hạt giống, mục~\ref{section:5.2} kiểm tra vai trò của hàm kích hoạt, mục~\ref{section:5.3} thử thay hàm mất mát, và mục~\ref{section:5.4} kiểm tra dữ liệu công bố. Mục~\ref{section:5.5} thảo luận chung và nêu hạn chế. Mọi thử nghiệm giữ nguyên cấu hình ở Bảng~\ref{tab:config}, chỉ thay đổi yếu tố đang được xem xét. Kết quả từng lần chạy được liệt kê trong Phụ lục~\ref{appendix:runs}.
+Chương~\ref{chapter:Experiment} đã xác nhận số liệu của bài báo tái lập được với cấu hình gốc, nhưng còn bỏ ngỏ một số câu hỏi. Chương này trình bày phần tự thực hiện của báo cáo nhằm trả lời các câu hỏi đó. Mục~\ref{section:5.1} kiểm tra độ ổn định khi đổi seed, mục~\ref{section:5.2} kiểm tra vai trò của hàm kích hoạt, mục~\ref{section:5.3} thử thay hàm mất mát, và mục~\ref{section:5.4} kiểm tra dữ liệu công bố. Mục~\ref{section:5.5} thảo luận chung và nêu hạn chế. Mọi thử nghiệm giữ nguyên cấu hình ở Bảng~\ref{tab:config}, chỉ thay đổi yếu tố đang được xem xét. Kết quả từng lần chạy được liệt kê trong Phụ lục~\ref{appendix:runs}.
 
-\section{Độ ổn định theo hạt giống ngẫu nhiên}
+\section{Độ ổn định theo seed ngẫu nhiên}
 \label{section:5.1}
 
 \subsection{Đặt vấn đề}
 Mức cải thiện của TopKGAT so với phương pháp tốt nhì khá nhỏ: 3,09\pct{} trên Food và 1,19\pct{} trên Gowalla (Bảng~\ref{tab:rq1}). Bài báo ghi các cải thiện có ý nghĩa thống kê, nhưng không công bố độ lệch chuẩn, số lần chạy hay phép kiểm định đã dùng. Trong khi đó, các nghiên cứu về tính tái lập đã chỉ ra rằng nhiều cải tiến được công bố trong lĩnh vực gợi ý không còn giữ được khi đánh giá lại một cách cẩn thận~\cite{dacrema2019progress}. Do vậy cần xác định mức cải thiện này có lớn hơn dao động ngẫu nhiên hay không.
 
 \subsection{Phương pháp}
-Mô hình gốc được huấn luyện với 5 hạt giống (12345, 1, 2, 3, 4) trên mỗi bộ dữ liệu, tổng cộng 20 lượt. Hạt giống quyết định giá trị khởi tạo của tham số và các mẫu âm trong BPR; cách chia dữ liệu được giữ cố định. Mỗi kết quả được so với phương pháp cơ sở có NDCG@20 cao nhất trong Bảng~\ref{tab:rq1}.
+Mô hình gốc được huấn luyện với 5 seed (12345, 1, 2, 3, 4) trên mỗi bộ dữ liệu, tổng cộng 20 lượt. Seed quyết định giá trị khởi tạo của tham số và các mẫu âm trong BPR; cách chia dữ liệu được giữ cố định. Mỗi kết quả được so với phương pháp cơ sở có NDCG@20 cao nhất trong Bảng~\ref{tab:rq1}.
 
 \subsection{Kết quả}
 
 \begin{table}[H]
 \centering
-\caption{NDCG@20 của TopKGAT qua 5 hạt giống (trung bình $\pm$ độ lệch chuẩn)}
+\caption{NDCG@20 của TopKGAT qua 5 seed (trung bình $\pm$ độ lệch chuẩn)}
 \label{tab:seed}
 \small
 \renewcommand{\arraystretch}{1.2}
@@ -54,11 +54,11 @@ Gowalla     & 0,1175 & 0,1189 & 0,1188 $\pm$ 0,0002 & $+$1,1\pct & 5/5 \\
     (-3.21,2.12) (-3.12,2.0) (-15.31,1.88) (-2.50,1.76)};
 \end{axis}
 \end{tikzpicture}
-\caption[Kết quả của từng hạt giống so với phương pháp cơ sở tốt nhất]{Kết quả của từng hạt giống so với phương pháp cơ sở tốt nhất. Mỗi chấm là một lần chạy; trong mỗi bộ dữ liệu, các chấm được xếp từ trên xuống theo thứ tự hạt giống 12345, 1, 2, 3, 4.}
+\caption[Kết quả của từng seed so với phương pháp cơ sở tốt nhất]{Kết quả của từng seed so với phương pháp cơ sở tốt nhất. Mỗi chấm là một lần chạy; trong mỗi bộ dữ liệu, các chấm được xếp từ trên xuống theo thứ tự seed 12345, 1, 2, 3, 4.}
 \label{fig:seed}
 \end{figure}
 
-Bảng~\ref{tab:seed} và Hình~\ref{fig:seed} cho thấy hai tình huống trái ngược. Trên Ali-Display, Epinions và Gowalla, cả 5 lần chạy đều vượt phương pháp cơ sở, và độ lệch chuẩn nhỏ hơn mức chênh lệch trung bình ít nhất 4 lần. Kết luận của bài báo vì vậy đứng vững trên ba bộ này. Trên Food, chỉ hạt giống mặc định 12345 vượt được phương pháp cơ sở, và đây cũng là lần chạy trùng với số liệu công bố. Bốn hạt giống còn lại thấp hơn từ 2,5\pct{} đến 15,3\pct.
+Bảng~\ref{tab:seed} và Hình~\ref{fig:seed} cho thấy hai tình huống trái ngược. Trên Ali-Display, Epinions và Gowalla, cả 5 lần chạy đều vượt phương pháp cơ sở, và độ lệch chuẩn nhỏ hơn mức chênh lệch trung bình ít nhất 4 lần. Kết luận của bài báo vì vậy đứng vững trên ba bộ này. Trên Food, chỉ seed mặc định 12345 vượt được phương pháp cơ sở, và đây cũng là lần chạy trùng với số liệu công bố. Bốn seed còn lại thấp hơn từ 2,5\pct{} đến 15,3\pct.
 
 \begin{figure}[H]
 \centering
@@ -82,9 +82,9 @@ Bảng~\ref{tab:seed} và Hình~\ref{fig:seed} cho thấy hai tình huống trá
 \label{fig:food}
 \end{figure}
 
-Đường huấn luyện trong Hình~\ref{fig:food} gợi ý nguyên nhân. Trên Food, NDCG@20 của tập validation tăng rất chậm và có những đoạn gần như đi ngang, rõ nhất ở khoảng epoch 100 đến 400 và 1000 đến 1200. Điều kiện dừng sớm chỉ cho phép 200 epoch không cải thiện, nên bốn hạt giống bị dừng ngay trong các đoạn này. Hạt giống 12345 vượt qua được và tiếp tục tăng cho đến epoch 2000.
+Đường huấn luyện trong Hình~\ref{fig:food} gợi ý nguyên nhân. Trên Food, NDCG@20 của tập validation tăng rất chậm và có những đoạn gần như đi ngang, rõ nhất ở khoảng epoch 100 đến 400 và 1000 đến 1200. Điều kiện dừng sớm chỉ cho phép 200 epoch không cải thiện, nên bốn seed bị dừng ngay trong các đoạn này. Seed 12345 vượt qua được và tiếp tục tăng cho đến epoch 2000.
 
-Như vậy, sự chênh lệch giữa các hạt giống trên Food nhiều khả năng đến từ điều kiện dừng chứ không phải từ bản thân kiến trúc. Để khẳng định cần chạy lại với điều kiện dừng nới lỏng hơn, là việc chưa được thực hiện trong báo cáo. Dù nguyên nhân là gì, kết quả công bố trên Food phụ thuộc vào hạt giống và không đại diện cho hiệu năng trung bình của mô hình dưới cấu hình gốc.
+Như vậy, sự chênh lệch giữa các seed trên Food nhiều khả năng đến từ điều kiện dừng chứ không phải từ bản thân kiến trúc. Để khẳng định cần chạy lại với điều kiện dừng nới lỏng hơn, là việc chưa được thực hiện trong báo cáo. Dù nguyên nhân là gì, kết quả công bố trên Food phụ thuộc vào seed và không đại diện cho hiệu năng trung bình của mô hình dưới cấu hình gốc.
 
 \section{Vai trò của hàm kích hoạt thông dải}
 \label{section:5.2}
@@ -116,13 +116,13 @@ Thử nghiệm đưa thêm tham số nhiệt độ $T$ vào hàm kích hoạt, t
 \label{fig:temp}
 \end{figure}
 
-Hình~\ref{fig:temp} vẽ năm mức nhiệt độ được thử. Nếu lập luận về hàm thông dải là đúng, hiệu năng phải tốt nhất ở vùng hàm có dạng chuông rõ và giảm khi hàm tiến về hằng số. Mỗi mức được chạy với 3 hạt giống (12345, 1, 2) trên ba bộ dữ liệu nhỏ. Với Gowalla, do chi phí tính toán lớn, chỉ mức $T=\infty$ được chạy thêm.
+Hình~\ref{fig:temp} vẽ năm mức nhiệt độ được thử. Nếu lập luận về hàm thông dải là đúng, hiệu năng phải tốt nhất ở vùng hàm có dạng chuông rõ và giảm khi hàm tiến về hằng số. Mỗi mức được chạy với 3 seed (12345, 1, 2) trên ba bộ dữ liệu nhỏ. Với Gowalla, do chi phí tính toán lớn, chỉ mức $T=\infty$ được chạy thêm.
 
 \subsection{Kết quả}
 
 \begin{table}[H]
 \centering
-\caption[NDCG@20 theo hình dạng hàm kích hoạt]{NDCG@20 theo hình dạng hàm kích hoạt (trung bình 3 hạt giống; trong ngoặc là thay đổi so với mô hình gốc)}
+\caption[NDCG@20 theo hình dạng hàm kích hoạt]{NDCG@20 theo hình dạng hàm kích hoạt (trung bình 3 seed; trong ngoặc là thay đổi so với mô hình gốc)}
 \label{tab:temp}
 \footnotesize
 \renewcommand{\arraystretch}{1.25}
@@ -142,7 +142,7 @@ $\infty$ & 1          & 0,0686 ($-$0,2\pct) & 0,0589 ($+$0,3\pct) & 0,0311 ($+$3
 
 Bảng~\ref{tab:temp} dẫn đến hai nhận xét. Thứ nhất, thay hàm dạng chuông bằng hằng số không làm hiệu năng giảm đáng kể: thay đổi là $-$0,2\pct{} trên Ali-Display và dương trên ba bộ còn lại. Trên Ali-Display, Epinions và Gowalla, chênh lệch giữa hai cấu hình nhỏ hơn 0,0004 và không vượt quá độ lệch chuẩn lớn hơn trong hai cấu hình, nên chưa thấy khác biệt rõ ràng. Thứ hai, khi hình chuông nhọn hơn, tức khi mô hình ưu tiên vùng ranh giới Top-K mạnh hơn như lập luận của bài báo, hiệu năng giảm trên cả ba bộ dữ liệu được thử.
 
-Mức tăng 3,8\pct{} trên Food cần được đọc thận trọng. Hình~\ref{fig:food} cho thấy khi dùng hằng số, cả ba hạt giống đều chạy đến epoch 2000, trong khi hai trong ba lần chạy của mô hình gốc dừng ở epoch 1220. Nếu chỉ xét hạt giống 12345, khi cả hai cấu hình cùng chạy hết 2000 epoch, kết quả gần như bằng nhau: 0,0312 với mô hình gốc và 0,0310 với hằng số. Mức tăng trung bình vì vậy có thể chỉ phản ánh việc dừng sớm, không nên coi là ưu thế của hằng số.
+Mức tăng 3,8\pct{} trên Food cần được đọc thận trọng. Hình~\ref{fig:food} cho thấy khi dùng hằng số, cả ba seed đều chạy đến epoch 2000, trong khi hai trong ba lần chạy của mô hình gốc dừng ở epoch 1220. Nếu chỉ xét seed 12345, khi cả hai cấu hình cùng chạy hết 2000 epoch, kết quả gần như bằng nhau: 0,0312 với mô hình gốc và 0,0310 với hằng số. Mức tăng trung bình vì vậy có thể chỉ phản ánh việc dừng sớm, không nên coi là ưu thế của hằng số.
 
 Từ các kết quả trên, báo cáo kết luận rằng chưa có bằng chứng cho thấy hàm kích hoạt thông dải là nguồn gốc của mức cải thiện. Khi $\omega=1$, mô hình thu được gần như là LightGCN nhưng chỉ dùng biểu diễn của tầng cuối, song vẫn đạt NDCG@20 là 0,0686 trên Ali-Display, cao hơn mức 0,0640 mà bài báo ghi nhận cho LightGCN. Sự khác biệt này có thể đến từ việc chỉ dùng tầng cuối, từ tốc độ học, từ huấn luyện toàn bộ cạnh trong một bước, hoặc từ mức độ tinh chỉnh của phương pháp cơ sở. Để tách các yếu tố đó, cần huấn luyện LightGCN trong cùng một quy trình.
 
@@ -155,13 +155,13 @@ Kết quả cũng đặt ra một điểm chưa giải thích được. Trong B�
 Kiến trúc của TopKGAT hướng tới Top-K, nhưng tham số lại được học bằng BPR, hàm mất mát tối ưu thứ tự trên toàn danh sách. Bài báo phê bình chính điểm này ở Rankformer, song vẫn dùng BPR để huấn luyện. Một câu hỏi tự nhiên là liệu hàm mất mát chú trọng phần đầu danh sách có giúp mô hình tốt hơn hay không.
 
 \subsection{Phương pháp}
-BPR được thay bằng hàm softmax lấy mẫu trong công thức~\eqref{eq:ssm}, với 64 mẫu âm cho mỗi người dùng. Nhiệt độ $\tau_s$ được chọn trong tập $\{0{,}1;\ 0{,}3;\ 1;\ 3;\ 10\}$ theo NDCG@20 trên tập validation với hạt giống 12345. Giá trị tốt nhất được chạy thêm với hai hạt giống 1 và 2. Gowalla không được thử do giới hạn tài nguyên.
+BPR được thay bằng hàm softmax lấy mẫu trong công thức~\eqref{eq:ssm}, với 64 mẫu âm cho mỗi người dùng. Nhiệt độ $\tau_s$ được chọn trong tập $\{0{,}1;\ 0{,}3;\ 1;\ 3;\ 10\}$ theo NDCG@20 trên tập validation với seed 12345. Giá trị tốt nhất được chạy thêm với hai seed 1 và 2. Gowalla không được thử do giới hạn tài nguyên.
 
 \subsection{Kết quả}
 
 \begin{table}[H]
 \centering
-\caption{NDCG@20 trên tập kiểm tra khi thay BPR bằng softmax lấy mẫu (trung bình 3 hạt giống)}
+\caption{NDCG@20 trên tập kiểm tra khi thay BPR bằng softmax lấy mẫu (trung bình 3 seed)}
 \label{tab:ssm}
 \small
 \renewcommand{\arraystretch}{1.2}
@@ -218,8 +218,8 @@ Thứ hai, Epinions, Food và Ali-Display vẫn chứa các nút có dưới 5 t
 \label{section:5.5}
 Kết hợp các thử nghiệm, có thể đánh giá TopKGAT theo hai khía cạnh. Về phương pháp, việc suy ra kiến trúc từ độ đo là một hướng tiếp cận có cơ sở, tạo ra mô hình gọn, ít tham số bổ sung và có chi phí tuyến tính theo số tương tác. Về thực nghiệm, mô hình cho kết quả tốt và ổn định trên ba trong bốn bộ dữ liệu. Tuy nhiên, lời giải thích của bài báo rằng cải thiện đến từ việc ưu tiên vùng ranh giới Top-K chưa được các thử nghiệm ủng hộ. Hiệu quả của mô hình và tính đúng đắn của lời giải thích là hai vấn đề cần được đánh giá riêng.
 
-Bản thân các thử nghiệm trong báo cáo cũng có hạn chế. Các phương pháp cơ sở không được chạy lại, nên so sánh ở mục~\ref{section:5.1} dùng một con số cố định, không có độ lệch chuẩn. Thử nghiệm về hàm kích hoạt và hàm mất mát chỉ có 3 hạt giống, đủ để thấy xu hướng nhưng chưa đủ cho một kiểm định thống kê có độ tin cậy cao. Khoảng giá trị 0,42 đến 1 của $\omega$ được suy ra từ miền xác định; phân bố thực tế của trọng số sau khi huấn luyện chưa được đo. Cuối cùng, Gowalla chưa được thử với đầy đủ các mức nhiệt độ và với hàm mất mát mới.
+Bản thân các thử nghiệm trong báo cáo cũng có hạn chế. Các phương pháp cơ sở không được chạy lại, nên so sánh ở mục~\ref{section:5.1} dùng một con số cố định, không có độ lệch chuẩn. Thử nghiệm về hàm kích hoạt và hàm mất mát chỉ có 3 seed, đủ để thấy xu hướng nhưng chưa đủ cho một kiểm định thống kê có độ tin cậy cao. Khoảng giá trị 0,42 đến 1 của $\omega$ được suy ra từ miền xác định; phân bố thực tế của trọng số sau khi huấn luyện chưa được đo. Cuối cùng, Gowalla chưa được thử với đầy đủ các mức nhiệt độ và với hàm mất mát mới.
 
-Tóm lại, chương này cho thấy kết quả của TopKGAT ổn định trên ba bộ dữ liệu nhưng phụ thuộc vào hạt giống trên Food; hàm kích hoạt thông dải có thể thay bằng hằng số mà không làm giảm hiệu năng đáng kể; và việc thay hàm mất mát chưa đem lại cải thiện. Chương~\ref{chapter:conclusion} tổng kết báo cáo và đề xuất các bước tiếp theo.
+Tóm lại, chương này cho thấy kết quả của TopKGAT ổn định trên ba bộ dữ liệu nhưng phụ thuộc vào seed trên Food; hàm kích hoạt thông dải có thể thay bằng hằng số mà không làm giảm hiệu năng đáng kể; và việc thay hàm mất mát chưa đem lại cải thiện. Chương~\ref{chapter:conclusion} tổng kết báo cáo và đề xuất các bước tiếp theo.
 
 \end{document}
