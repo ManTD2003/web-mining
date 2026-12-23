@@ -43,13 +43,13 @@
 \newcommand{\J}{\mathcal{J}_{\mathrm{Pre@K}}}
 \newcommand{\sqd}{\sqrt{d_u d_i}}
 
-%% ------------------------------------------------------------- Trang bìa (SỬA PLACEHOLDER)
+%% ------------------------------------------------------------- Trang bìa
 \title[TopKGAT: A Top-K Objective-Driven Architecture for Recommendation]{%
-  {\normalsize BÁO CÁO HỌC PHẦN: [TÊN HỌC PHẦN]}\\[5pt]
+  {\normalsize BÁO CÁO HỌC PHẦN: KHAI PHÁ WEB}\\[5pt]
   {\bfseries TopKGAT: A Top-K Objective-Driven\\Architecture for Recommendation}}
 \subtitle{Trình bày bài báo WWW 2026 -- Chen et al.}
-\author[{[Họ và tên]}]{[Họ và tên] - [MSSV] \\ GVHD: [Học hàm, học vị, Họ tên]}
-\institute{[Khoa / Trường],\\Đại học Bách khoa Hà Nội}
+\author[Trần Duy Mẫn]{Trần Duy Mẫn - 20252638M \\ Giảng viên: PGS. TS. Nguyễn Thị Kim Anh}
+\institute{Trường Công nghệ Thông tin và Truyền thông,\\Đại học Bách khoa Hà Nội}
 \date{\today}
 
 \begin{document}
@@ -699,7 +699,7 @@
     \end{column}
     \begin{column}{0.42\textwidth}
       \begin{itemize}\footnotesize\setlength{\itemsep}{2pt}
-        \item 5-core (chỉ giữ user/item có $\ge5$ tương tác); chia ngẫu nhiên train/valid/test $=7:1:2$.
+        \item 5-core theo bài báo (chỉ giữ user/item có $\ge5$ tương tác); chia ngẫu nhiên train/valid/test $=7:1:2$.
         \item Metric: Recall@$K$, NDCG@$K$ với $K=20$ (NDCG thưởng thêm khi item đúng đứng ở vị trí cao); $d=64$.
         \item Grid search: lr $\in\{0.1,0.01,0.001\}$, weight decay $\in\{0,10^{-8},10^{-4}\}$, $L\in\{1,\dots,5\}$.
         \item \textbf{Baseline không attention}: MF, LightGCN, LightGCN++\cite{lee2024lightgcnpp}, ReducedGCN\cite{kim2025reducedgcn}.
@@ -738,8 +738,8 @@
   \end{exampleblock}
 \end{frame}
 
-\subsection{RQ1: So sánh baseline}
-\begin{frame}{RQ1 -- So sánh với các phương pháp hiện có}{TopKGAT tốt nhất trên cả 4 bộ dữ liệu (* : cải thiện có ý nghĩa thống kê, $p<0.05$)}
+\subsection{So sánh baseline}
+\begin{frame}{So sánh với các phương pháp hiện có}{TopKGAT tốt nhất trên cả 4 bộ dữ liệu (* : cải thiện có ý nghĩa thống kê, $p<0.05$)}
   \centering\scriptsize
   \renewcommand{\arraystretch}{1.0}
   \setlength{\tabcolsep}{4.5pt}
@@ -776,8 +776,8 @@
   \end{itemize}
 \end{frame}
 
-\subsection{RQ2: Vai trò từng thành phần}
-\begin{frame}{RQ2 -- Vai trò của $\omega(\cdot)$ và $\beta$}{Bỏ từng thành phần, thay bằng phần tương ứng của GAT gốc: w/o-$\omega$ dùng softmax, w/o-$\beta$ đặt $\beta=0$}
+\subsection{Vai trò từng thành phần}
+\begin{frame}{Vai trò của $\omega(\cdot)$ và $\beta$}{Bỏ từng thành phần, thay bằng phần tương ứng của GAT gốc: w/o-$\omega$ dùng softmax, w/o-$\beta$ đặt $\beta=0$}
   \centering\scriptsize
   \renewcommand{\arraystretch}{1.15}
   \setlength{\tabcolsep}{4.5pt}
@@ -799,7 +799,7 @@
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
       \begin{block}{Theo bài báo, $\omega$ là thành phần chính}
-        \footnotesize Thay $\omega$ bằng softmax, hiệu năng giảm mạnh trên mọi dữ liệu (Gowalla: $0.1189\to0.0593$, mất một nửa). \textbf{Lưu ý:} bài báo chưa so với $\omega$ hằng số, phần này được kiểm tra ở chương 4.
+        \footnotesize Thay $\omega$ bằng softmax, hiệu năng giảm mạnh trên mọi dữ liệu (Gowalla: $0.1189\to0.0593$, mất một nửa). \textbf{Lưu ý:} bài báo chưa so với $\omega$ hằng số, phần này được kiểm tra ở phần 4.
       \end{block}
     \end{column}
     \begin{column}{0.49\textwidth}
@@ -810,8 +810,8 @@
   \end{columns}
 \end{frame}
 
-\subsection{RQ3: Số tầng}
-\begin{frame}{RQ3 -- Ảnh hưởng của số tầng $L$}{NDCG@20 khi thay đổi $L\in\{1,\dots,5\}$}
+\subsection{Số tầng}
+\begin{frame}{Ảnh hưởng của số tầng $L$}{NDCG@20 khi thay đổi $L\in\{1,\dots,5\}$}
   \centering
   \includegraphics[width=0.9\textwidth]{figures/fig2-layers.png}
   \vskip-4pt
@@ -825,8 +825,8 @@
   \end{itemize}
 \end{frame}
 
-\subsection{RQ4: Phân tích ngưỡng}
-\begin{frame}{RQ4 -- Ngưỡng $\bul$ học được “nhắm” vào vị trí nào?}{$\bul$ đứng ở hạng thứ mấy giữa các điểm $s^{(l)}_{ui}$ = giá trị $K$ mà tầng đó ngầm tối ưu (Ali-Display)}
+\subsection{Phân tích ngưỡng}
+\begin{frame}{Ngưỡng $\bul$ học được “nhắm” vào vị trí nào?}{$\bul$ đứng ở hạng thứ mấy giữa các điểm $s^{(l)}_{ui}$ = giá trị $K$ mà tầng đó ngầm tối ưu (Ali-Display)}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \centering
@@ -852,7 +852,7 @@
 %% =====================================================================
 \section[Góc nhìn]{Góc nhìn \& thử nghiệm}
 %% =====================================================================
-%% Số liệu tự chạy: TopKGAT/experiments/RESULTS.md
+%% Số liệu tự chạy: TopKGAT/experiments/RESULTS.md, RESULTS_2.md
 
 \subsection{Quan điểm về bài báo}
 \begin{frame}{Quan điểm về bài báo}{Ý tưởng thuyết phục, nhưng nguồn gốc của cải thiện chưa rõ}
@@ -874,41 +874,43 @@
     \midrule
     \textbf{\color{hustmain}1. Kết quả có ổn định?}
       & Bài báo không báo độ lệch chuẩn; mức tăng trên Gowalla chỉ khoảng 1.2\%.
-      & Chạy lại với 5 seed \\
+      & Chạy lại với 5 seed; riêng Food thêm 5 lần không dừng sớm \\
     \textbf{\color{hustmain}2. Band-pass có thật sự cần?}
       & Bài báo chỉ so $\omega$ với softmax, chưa so với hằng số.
-      & Thay $\omega$ bằng hằng số 1 \\
+      & Thay $\omega$ bằng hằng số 1; đo trọng số sau huấn luyện \\
     \textbf{\color{hustmain}3. Loss đã phù hợp?}
       & Kiến trúc nhắm Top-K nhưng vẫn học bằng BPR, vốn tối ưu toàn bộ thứ hạng.
       & Thay BPR bằng sampled softmax \\
     \bottomrule
   \end{tabular}
   \vskip 5pt
-  \textbf{Vấn đề khác:} $K$ không xuất hiện trong mô hình ($\bul$ học tự do); bài báo không đo thời gian chạy và bộ nhớ.
+  \textbf{Vấn đề khác:} $K$ không xuất hiện trong mô hình ($\bul$ học tự do); 8.7\% tập test của Ali-Display trùng với tập train (loại trùng, kết luận về $\omega$ không đổi); bài báo không đo thời gian chạy và bộ nhớ.
 \end{frame}
 
 \subsection{Độ ổn định của kết quả}
-\begin{frame}{Độ ổn định của kết quả}{Chạy lại mã nguồn gốc với 5 seed: 3 bộ dữ liệu ổn định, riêng Food thì không}
+\begin{frame}{Độ ổn định của kết quả}{Chạy lại mã nguồn gốc với 5 seed: vượt baseline trên cả 4 bộ, riêng Food cần bỏ dừng sớm}
   \footnotesize
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.49\textwidth}
       \centering
       \textbf{\color{hustmain}NDCG@20 so với baseline tốt nhất}\\[4pt]
-      \begin{tikzpicture}[x=0.255cm, y=1.03cm, font=\scriptsize]
+      \begin{tikzpicture}[x=0.255cm, y=0.80cm, font=\scriptsize]
         \foreach \v/\l in {-15/{$-15\%$},-10/{$-10\%$},-5/{$-5\%$},5/{$+5\%$}} {
-          \draw[HUSTGray!30] (\v,0.4) -- (\v,4.5);
+          \draw[HUSTGray!30] (\v,0.4) -- (\v,5.5);
           \node[below, text=black!65] at (\v,0.4) {\l};
         }
-        \draw[black!60, thick] (0,0.4) -- (0,4.5);
+        \draw[black!60, thick] (0,0.4) -- (0,5.5);
         \node[below, text=black!80] at (0,0.4) {$0$};
-        \node[anchor=base east, text=black!65] at (-0.3,4.6) {thua baseline};
-        \node[anchor=base west, text=black!65] at (0.3,4.6) {thắng};
-        \foreach \y/\d in {4/Ali-Display,3/Epinions,2/Food,1/Gowalla}
+        \node[anchor=base east, text=black!65] at (-0.3,5.6) {thua baseline};
+        \node[anchor=base west, text=black!65] at (0.3,5.6) {thắng};
+        \foreach \y/\d in {5/Ali-Display,4/Epinions,1/Gowalla}
           \node[anchor=east] at (-16.3,\y) {\d};
+        \node[anchor=east, align=right] at (-16.3,3) {Food\\[-1pt](gốc)};
+        \node[anchor=east, align=right] at (-16.3,2) {Food (không\\[-1pt]dừng sớm)};
         % mỗi seed lệch nhẹ theo chiều dọc để các chấm không chồng nhau
-        \foreach \x/\y in {5.1/4.26,5.16/4.13,5.22/4.00,4.46/3.87,4.43/3.74,4.2/3.26,3.38/3.13,3.69/3.00,2.82/2.87,2.42/2.74,3.04/2.26,1.23/1.26,0.87/1.13,1.06/1.00,1.34/0.87,1.25/0.74}
+        \foreach \x/\y in {5.1/5.26,5.16/5.13,5.22/5.00,4.46/4.87,4.43/4.74,4.2/4.26,3.38/4.13,3.69/4.00,2.82/3.87,2.42/3.74,3.04/3.26,3.04/2.26,2.76/2.13,2.63/2.00,3.05/1.87,2.39/1.74,1.23/1.26,0.87/1.13,1.06/1.00,1.34/0.87,1.25/0.74}
           \filldraw[fill=hustmain, draw=white, line width=0.4pt] (\x,\y) circle (2.3pt);
-        \foreach \x/\y in {-3.21/2.13,-3.12/2.00,-15.31/1.87,-2.5/1.74}
+        \foreach \x/\y in {-3.21/3.13,-3.12/3.00,-15.31/2.87,-2.5/2.74}
           \filldraw[fill=HUSTOrange, draw=white, line width=0.4pt] (\x,\y) circle (2.3pt);
       \end{tikzpicture}\\[2pt]
       {\scriptsize Mỗi chấm là một lần chạy (một seed).}
@@ -927,23 +929,27 @@
         Epinions    & 0.0566 & 0.0592 & 0.0585 $\pm$ 0.0004 & 5/5 \\
         \rowcolor{HUSTOrange!15}
         \textbf{Food} & 0.0303 & 0.0312 & 0.0290 $\pm$ 0.0020 & \textbf{1/5} \\
+        \rowcolor{hustmain!10}
+        \textbf{Food}$^\dagger$ & 0.0303 & 0.0312 & 0.0311 $\pm$ 0.0001 & \textbf{5/5} \\
         Gowalla     & 0.1175 & 0.1189 & 0.1188 $\pm$ 0.0002 & 5/5 \\
         \bottomrule
       \end{tabular}
-      \vskip 8pt
+      \vskip 2pt
+      {\scriptsize $^\dagger$ Chạy đủ 2000 epoch, không dừng sớm.\par}
+      \vskip 5pt
       \raggedright\footnotesize
       \setlength{\leftmargini}{1.2em}
       \begin{itemize}\setlength{\itemsep}{2pt}
-        \item \textbf{3 trên 4 bộ dữ liệu} tái lập được kết luận của bài báo, sai khác giữa các seed rất nhỏ.
-        \item \textbf{Food}: lần duy nhất thắng đạt đúng con số của bài báo và học đến epoch 2000. Bốn lần thua đều dừng sớm (epoch tốt nhất $\le 1020$).
-    \item $\Rightarrow$ Ở Food, kết quả phụ thuộc nhiều vào seed và điều kiện dừng.
+        \item \textbf{Ali-Display, Epinions, Gowalla}: cả 5 seed đều vượt baseline, sai khác giữa các seed rất nhỏ.
+        \item \textbf{Food}: NDCG tăng chậm nên 4 seed bị dừng quá sớm; chạy đủ 2000 epoch thì cả 5 đều vượt.
+        \item $\Rightarrow$ Food dao động do \textbf{điều kiện dừng}, không do kiến trúc.
       \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
 \subsection{Vai trò của hàm band-pass}
-\begin{frame}{Vai trò của hàm band-pass}{Thay $\omega$ bằng hằng số 1, NDCG@20 gần như không đổi}
+\begin{frame}{Vai trò của hàm band-pass}{Thay $\omega$ bằng hằng số 1, NDCG@20 gần như không đổi trên cả 4 bộ dữ liệu}
   \footnotesize
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.43\textwidth}
@@ -980,17 +986,19 @@
         \midrule
         Ali-Display & 0.0676 \,($-1.6\%$)  & 0.0688 & 0.0686 \,($-0.2\%$) \\
         Epinions    & 0.0569 \,($-3.2\%$)  & 0.0587 & 0.0589 \,($+0.3\%$) \\
-        Food        & 0.0269 \,($-10.2\%$) & 0.0300 & 0.0311 \,($+3.8\%$) \\
-        Gowalla     & chưa chạy            & 0.1187 & 0.1191 \,($+0.3\%$) \\
+        Food$^\dagger$ & 0.0293 \,($-6.1\%$) & 0.0312 & 0.0311 \,($-0.1\%$) \\
+        Gowalla     & --                   & 0.1187 & 0.1191 \,($+0.3\%$) \\
         \bottomrule
       \end{tabular}
-      \vskip 8pt
+      \vskip 2pt
+      {\scriptsize $^\dagger$ Chạy đủ 2000 epoch, không dừng sớm.\par}
+      \vskip 5pt
       \raggedright\footnotesize
       \setlength{\leftmargini}{1.2em}
       \begin{itemize}\setlength{\itemsep}{2pt}
-        \item Khi $\omega=1$ thì $\bul$ cũng mất tác dụng, vậy mà kết quả \textbf{không kém đi}. Làm chuông nhọn hơn, tức ưu tiên ranh giới Top-K mạnh hơn, thì \textbf{kém đi}.
-        \item \textbf{Chưa thấy bằng chứng} band-pass là nguồn gốc của cải thiện.
-        \item Mức $+3.8\%$ ở Food có thể do dừng sớm, chưa nên coi là ưu thế của $\omega=1$.
+        \item \textbf{Hằng số}: $\bul$ cũng mất tác dụng, vậy mà NDCG chỉ lệch tối đa khoảng 0.3\%. Chuông nhọn hơn thì \textbf{kém đi}.
+        \item \textbf{Lý do}: sau huấn luyện, trọng số đã gần hằng số. Ở Ali-Display và Epinions, 95\% số cạnh có $\omega>0.95$ tại mọi tầng.
+        \item $\Rightarrow$ Trong cài đặt này, band-pass \textbf{không phải} nguồn gốc của cải thiện.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -1015,13 +1023,14 @@
     \bottomrule
   \end{tabular}
   \vskip 3pt
-  {\scriptsize NDCG@20, trung bình 3 seed. Nhiệt độ $\tau\in\{0.1,\,0.3,\,1,\,3,\,10\}$ chọn theo tập validation. Chưa chạy Gowalla.\par}
+  {\scriptsize NDCG@20, trung bình 3 seed. Nhiệt độ $\tau\in\{0.1,\,0.3,\,1,\,3,\,10\}$ chọn theo tập validation.\par}
   \vskip 4pt
   \raggedright
   \begin{block}{Vì sao chưa nên kết luận loss này kém?}
     \begin{itemize}\setlength{\itemsep}{1pt}
       \item $\tau$ tốt nhất đều nằm ở \textbf{biên} của khoảng thử, giá trị phù hợp hơn có thể nằm ngoài khoảng này.
       \item Learning rate và hệ số L2 giữ nguyên theo cấu hình của BPR, chưa tinh chỉnh lại cho loss mới.
+      \item Mức giảm ở Food chịu ảnh hưởng của \textbf{dừng sớm}: epoch tốt nhất của 3 lần chạy là 820, 120 và 40.
     \end{itemize}
   \end{block}
 \end{frame}
@@ -1033,14 +1042,14 @@
     \footnotesize
     \begin{itemize}\setlength{\itemsep}{2pt}
       \item \textbf{Bài báo}: suy ra tầng graph attention từ gradient của Precision@K; theo tác giả, tốt nhất trên cả 4 bộ dữ liệu (trung bình $+3.53\%$ NDCG@20).
-      \item \textbf{Chạy lại}: 3 bộ dữ liệu cho kết quả ổn định; Food chỉ thắng baseline 1 trên 5 lần chạy.
-      \item \textbf{Góc nhìn riêng}: thay band-pass bằng hằng số mà kết quả không kém đi, nên cải thiện có thể đến từ yếu tố khác, chẳng hạn cách huấn luyện.
+      \item \textbf{Chạy lại}: vượt baseline với cả 5 seed trên 4 bộ dữ liệu, với điều kiện bỏ dừng sớm ở Food (cấu hình gốc chỉ thắng 1/5).
+      \item \textbf{Góc nhìn riêng}: thay band-pass bằng hằng số, kết quả gần như không đổi vì trọng số học được vốn đã gần hằng số. Cải thiện có thể đến từ yếu tố khác, chẳng hạn cách huấn luyện.
     \end{itemize}
   \end{block}
   \begin{block}{Hướng tiếp theo}
     \footnotesize
     \begin{itemize}\setlength{\itemsep}{2pt}
-      \item \textbf{Chạy LightGCN trong cùng quy trình huấn luyện.} Khi $\omega=1$, TopKGAT gần như là LightGCN chỉ lấy tầng cuối, nhưng đạt 0.0686 so với 0.0640 của LightGCN trong bài báo (Ali-Display).
+      \item \textbf{So sánh với baseline như LightGCN trong cùng quy trình huấn luyện.} Khi $\omega=1$, TopKGAT gần như là LightGCN chỉ lấy tầng cuối, nhưng đạt 0.0686 so với 0.0640 của LightGCN trong bài báo (Ali-Display).
       \item \textbf{Đưa $K$ vào mô hình}: gắn $\bul$ với điểm của item đứng hạng $K$ thay vì để học tự do.
       \item \textbf{Dùng loss nhắm thẳng Top-K}, ví dụ SL@K\cite{yang2025breaking}, và tinh chỉnh lại siêu tham số cho loss mới.
     \end{itemize}
