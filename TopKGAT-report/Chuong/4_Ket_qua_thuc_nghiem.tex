@@ -55,7 +55,7 @@ Gowalla     & 3 & $10^{-1}$ & 0 & 464 \\
 \end{tabular}
 \end{table}
 
-Các lần chạy thực hiện trên máy có CPU Intel Core i9-10900K, RAM 125 GB và GPU NVIDIA GeForce RTX 3080 10 GB, với Python 3.9 và PyTorch 2.2.2. Thời gian trong Bảng~\ref{tab:config} là của một lần chạy với seed mặc định, gồm cả đọc dữ liệu và đánh giá. Do giới hạn bộ nhớ GPU, Gowalla được chạy với kỹ thuật tính lại giá trị trung gian khi lan truyền ngược (gradient checkpointing); kỹ thuật này làm tăng thời gian chạy nhưng không thay đổi phép tính của mô hình.
+Các lần chạy thực hiện trên máy có CPU Intel Core i9-10900K, RAM 125 GB và GPU NVIDIA GeForce RTX 3080 10 GB, với Python 3.9 và PyTorch 2.2.2. Thời gian trong Bảng~\ref{tab:config} là của một lần chạy với seed mặc định, gồm cả đọc dữ liệu và đánh giá. Do giới hạn bộ nhớ GPU, Gowalla được chạy với kỹ thuật tính lại giá trị trung gian khi lan truyền ngược (gradient checkpointing); kỹ thuật này làm tăng thời gian chạy nhưng không thay đổi phép tính của mô hình. Mã nguồn gốc được công bố tại \url{https://github.com/StupidThree/TopKGAT}. Phần mở rộng, các tập lệnh và bảng tổng hợp kết quả của báo cáo được lưu tại \url{https://github.com/ManTD2003/web-mining}, thư mục \path{TopKGAT}.
 
 \section{So sánh với các phương pháp hiện có}
 \label{section:4.2}
@@ -137,8 +137,8 @@ Hình~\ref{fig:layers} cho thấy một xu hướng chung: hiệu năng tăng kh
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.72\textwidth]{fig3-beta-degree-2x2.png}
-\caption[Thứ hạng trung bình của ngưỡng theo bậc của người dùng]{Thứ hạng trung bình của ngưỡng theo bậc của người dùng trên Ali-Display (nguồn: Hình 3 trong~\cite{chen2026topkgat}, sắp xếp lại thành hai hàng)}
+\includegraphics[width=\textwidth]{fig3-beta-degree-1x4.png}
+\caption[Thứ hạng trung bình của ngưỡng theo bậc của người dùng]{Thứ hạng trung bình của ngưỡng theo bậc của người dùng trên Ali-Display (nguồn: Hình 3 trong~\cite{chen2026topkgat})}
 \label{fig:betadeg}
 \end{figure}
 
@@ -146,12 +146,12 @@ Theo Hình~\ref{fig:betadeg}, ở hai tầng đầu, người dùng có nhiều 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.62\textwidth]{fig4-beta-epoch.png}
+\includegraphics[width=0.46\textwidth]{fig4-beta-epoch.png}
 \caption[Thứ hạng trung bình của ngưỡng trong quá trình huấn luyện]{Thứ hạng trung bình của ngưỡng trong quá trình huấn luyện trên Ali-Display, hai trục theo thang log (nguồn: Hình 4 trong~\cite{chen2026topkgat})}
 \label{fig:betaepoch}
 \end{figure}
 
-Hình~\ref{fig:betaepoch} cho thấy thứ hạng của ngưỡng ở mọi tầng đều giảm mạnh so với lúc bắt đầu, từ vài nghìn xuống khoảng 60 đến 200, nghĩa là mô hình dần chuyển sự tập trung về phần đầu danh sách. Dù vậy, hai hình chưa hoàn toàn nhất quán với nhau. Ở cuối quá trình huấn luyện trên Hình~\ref{fig:betaepoch}, tầng 1 có thứ hạng trung bình khoảng 130, cao hơn tầng 2 và tầng 3, trong khi trên Hình~\ref{fig:betadeg} tầng 1 có thứ hạng không quá 15. Bài báo không nêu cách lấy trung bình trong từng hình, nên nhận định ``tầng nông tập trung vào đầu danh sách'' cần được xem là gợi ý hơn là kết luận chắc chắn. Ngoài ra, các thứ hạng cuối đều lớn hơn nhiều so với $K=20$ dùng khi đánh giá.
+Hình~\ref{fig:betaepoch} cho thấy thứ hạng của ngưỡng ở mọi tầng đều giảm mạnh so với lúc bắt đầu, từ vài nghìn xuống khoảng 60 đến 200, nghĩa là mô hình dần chuyển sự tập trung về phần đầu danh sách. Dù vậy, hai hình chưa hoàn toàn nhất quán với nhau. Ở cuối quá trình huấn luyện trên Hình~\ref{fig:betaepoch}, tầng 1 có thứ hạng trung bình khoảng 130, cao hơn tầng 2 và tầng 3, trong khi trên Hình~\ref{fig:betadeg} tầng 1 có thứ hạng không quá 15. Bài báo không nêu cách lấy trung bình trong từng hình, nên nhận định ``tầng nông tập trung vào đầu danh sách'' cần được xem là gợi ý hơn là kết luận chắc chắn.
 
 \section{Kết quả chạy lại với cấu hình gốc}
 \label{section:4.6}
@@ -177,8 +177,6 @@ Gowalla     & 0,1189 & 0,1189 & 0,1660 & 0,1663 & 1980 \\
 \end{tabular}
 \end{table}
 
-Sai khác lớn nhất chỉ là 0,0002 với NDCG@20 và 0,0005 với Recall@20, nên có thể kết luận số liệu công bố của TopKGAT tái lập được với seed mặc định. Trên Food và Gowalla, epoch tốt nhất nằm sát giới hạn 2000, cho thấy mô hình có thể chưa hội tụ hoàn toàn khi quá trình huấn luyện kết thúc. Chi tiết này liên quan trực tiếp đến kết quả ở mục~\ref{section:5.1}.
-
-Tóm lại, theo số liệu công bố, TopKGAT vượt tám phương pháp so sánh trên cả bốn bộ dữ liệu, và kết quả này tái lập được với cấu hình gốc. Ba câu hỏi nêu ở mục~\ref{section:1.2} vẫn còn bỏ ngỏ: độ ổn định khi đổi seed, vai trò thực sự của hàm kích hoạt, và mức độ phù hợp của hàm mất mát với mục tiêu Top-K. Chương~\ref{chapter:SolutionAndContribution} trình bày các thử nghiệm nhằm làm rõ ba câu hỏi này.
+Sai khác lớn nhất chỉ là 0,0002 với NDCG@20 và 0,0005 với Recall@20, nên có thể kết luận số liệu công bố của TopKGAT tái lập được với seed mặc định. Trên Food và Gowalla, epoch tốt nhất nằm sát giới hạn 2000, cho thấy mô hình có thể chưa hội tụ hoàn toàn khi quá trình huấn luyện kết thúc. Chi tiết này liên quan trực tiếp đến kết quả ở mục~\ref{section:5.1}. Ba câu hỏi nêu ở mục~\ref{section:1.2} được xem xét ở chương~\ref{chapter:SolutionAndContribution}.
 
 \end{document}

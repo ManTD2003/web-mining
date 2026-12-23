@@ -1,7 +1,7 @@
 \documentclass[../DoAn.tex]{subfiles}
 \begin{document}
 
-Chương~\ref{chapter:Experiment} đã xác nhận số liệu của bài báo tái lập được với cấu hình gốc, nhưng còn bỏ ngỏ một số câu hỏi. Chương này trình bày phần tự thực hiện của báo cáo nhằm trả lời các câu hỏi đó. Mục~\ref{section:5.1} kiểm tra độ ổn định khi đổi seed, mục~\ref{section:5.2} kiểm tra vai trò của hàm kích hoạt, mục~\ref{section:5.3} thử thay hàm mất mát, và mục~\ref{section:5.4} kiểm tra dữ liệu công bố. Mục~\ref{section:5.5} thảo luận chung và nêu hạn chế. Mọi thử nghiệm giữ nguyên cấu hình ở Bảng~\ref{tab:config}, chỉ thay đổi yếu tố đang được xem xét. Kết quả từng lần chạy được liệt kê trong Phụ lục~\ref{appendix:runs}.
+Chương~\ref{chapter:Experiment} đã xác nhận số liệu của bài báo tái lập được với cấu hình gốc, nhưng còn bỏ ngỏ một số câu hỏi. Chương này trình bày phần tự thực hiện của báo cáo nhằm trả lời các câu hỏi đó. Mục~\ref{section:5.1} kiểm tra độ ổn định khi đổi seed, mục~\ref{section:5.2} kiểm tra vai trò của hàm kích hoạt, mục~\ref{section:5.3} thử thay hàm mất mát, và mục~\ref{section:5.4} kiểm tra dữ liệu công bố. Mục~\ref{section:5.5} thảo luận chung và nêu hạn chế. Mọi thử nghiệm giữ nguyên cấu hình ở Bảng~\ref{tab:config}, chỉ thay đổi yếu tố đang được xem xét.
 
 \section{Độ ổn định theo seed ngẫu nhiên}
 \label{section:5.1}
@@ -148,9 +148,9 @@ $\infty$ & 1          & 0,0686 ($-$0,2\pct) & 0,0589 ($+$0,3\pct) & 0,0311 ($-$0
 
 Bảng~\ref{tab:temp} dẫn đến hai nhận xét. Thứ nhất, thay hàm dạng chuông bằng hằng số gần như không làm thay đổi hiệu năng: chênh lệch tối đa khoảng 0,3\pct{} trên cả bốn bộ dữ liệu và không vượt quá độ lệch chuẩn lớn hơn trong hai cấu hình. Thứ hai, khi hình chuông nhọn hơn, hiệu năng giảm trên cả ba bộ dữ liệu được thử.
 
-Nhận xét thứ hai cần được đọc thận trọng. Giảm $T$ không chỉ làm hình chuông nhọn hơn mà còn làm các trọng số nhỏ đi. Mã nguồn không chuẩn hoá đầu ra của từng tầng, nên các vector cũng ngắn lại, trong khi tốc độ học được tinh chỉnh cho $T=1$. Mức giảm vì vậy có thể đến một phần từ thay đổi về độ lớn, không chỉ từ hình dạng. Ngoài ra, nếu giữ điều kiện dừng sớm gốc, thay đổi trên Food là $-$10,2\pct{} với $T=0{,}25$ và $+$3,8\pct{} với hằng số (tính từ Bảng~\ref{tab:a2}); cả hai con số bị phóng đại do một số lượt chạy dừng quá sớm.
+Nhận xét thứ hai cần được đọc thận trọng. Giảm $T$ không chỉ làm hình chuông nhọn hơn mà còn làm các trọng số nhỏ đi. Mã nguồn không chuẩn hoá đầu ra của từng tầng, nên các vector cũng ngắn lại, trong khi tốc độ học được tinh chỉnh cho $T=1$. Mức giảm vì vậy có thể đến một phần từ thay đổi về độ lớn, không chỉ từ hình dạng. Ngoài ra, nếu giữ điều kiện dừng sớm gốc, thay đổi trên Food là $-$10,2\pct{} với $T=0{,}25$ và $+$3,8\pct{} với hằng số; cả hai con số bị phóng đại do một số lượt chạy dừng quá sớm.
 
-Phân bố trọng số sau huấn luyện giải thích nhận xét thứ nhất. Trên Ali-Display và Epinions, ở mọi tầng, 95\pct{} số cạnh có trọng số trên 0,95. Trên Food, trung vị của trọng số ở mọi tầng đạt ít nhất 0,98, dù 5\pct{} số cạnh ở tầng 4 có trọng số dưới 0,74. Giữa các láng giềng của cùng một người dùng, độ lệch chuẩn của trọng số trung bình chỉ bằng 0,4\pct{} đến 2,2\pct{} giá trị trung bình (Bảng~\ref{tab:a7}). Lý do là ngưỡng học được nằm gần độ tương đồng của chính các láng giềng, nên phần lớn cạnh rơi vào vùng đỉnh phẳng của hình chuông. Nói cách khác, sau huấn luyện, mô hình gốc đã tự hoạt động gần như với trọng số hằng số.
+Phân bố trọng số sau huấn luyện giải thích nhận xét thứ nhất. Trên Ali-Display và Epinions, ở mọi tầng, 95\pct{} số cạnh có trọng số trên 0,95. Trên Food, trung vị của trọng số ở mọi tầng đạt ít nhất 0,98, dù 5\pct{} số cạnh ở tầng 4 có trọng số dưới 0,74. Giữa các láng giềng của cùng một người dùng, độ lệch chuẩn của trọng số trung bình chỉ bằng 0,4\pct{} đến 2,2\pct{} giá trị trung bình. Lý do là ngưỡng học được nằm gần độ tương đồng của chính các láng giềng, nên phần lớn cạnh rơi vào vùng đỉnh phẳng của hình chuông. Nói cách khác, sau huấn luyện, mô hình gốc đã tự hoạt động gần như với trọng số hằng số.
 
 \begin{table}[H]
 \centering
@@ -179,13 +179,10 @@ Từ các kết quả trên, báo cáo kết luận rằng hàm kích hoạt th�
 \section{Thay hàm mất mát}
 \label{section:5.3}
 
-\subsection{Đặt vấn đề}
 Kiến trúc của TopKGAT hướng tới Top-K, nhưng tham số lại được học bằng BPR, hàm mất mát tối ưu thứ tự trên toàn danh sách. Bài báo phê bình chính điểm này ở Rankformer, song vẫn dùng BPR để huấn luyện. Một câu hỏi tự nhiên là liệu hàm mất mát chú trọng phần đầu danh sách có giúp mô hình tốt hơn hay không.
 
-\subsection{Phương pháp}
 BPR được thay bằng hàm softmax lấy mẫu trong công thức~\eqref{eq:ssm}, với 64 mẫu âm cho mỗi người dùng. Nhiệt độ $\tau_s$ được chọn theo NDCG@20 trên tập validation với seed 12345. Khoảng tìm kiếm ban đầu là $\{0{,}1;\ 0{,}3;\ 1;\ 3\}$; do giá trị tốt nhất trên Ali-Display và Epinions nằm ở biên trên, mức 10 được bổ sung. Giá trị tốt nhất được chạy thêm với hai seed 1 và 2. Thử nghiệm được thực hiện trên ba bộ dữ liệu nhỏ.
 
-\subsection{Kết quả}
 
 \begin{table}[H]
 \centering
@@ -209,13 +206,11 @@ Theo Bảng~\ref{tab:ssm}, việc thay hàm mất mát không mang lại cải t
 \section{Kiểm tra dữ liệu công bố}
 \label{section:5.4}
 
-\subsection{Đặt vấn đề}
-Kết quả thực nghiệm chỉ đáng tin khi dữ liệu được chuẩn bị đúng như mô tả. Bài báo nêu rằng dữ liệu được lọc theo tiêu chí 5-core, tức mỗi người dùng và mỗi item có ít nhất 5 tương tác, và được chia ngẫu nhiên thành ba tập. Báo cáo kiểm tra hai tính chất này trên các tệp dữ liệu đi kèm mã nguồn.
+Bài báo nêu rằng dữ liệu được lọc theo tiêu chí 5-core, tức mỗi người dùng và mỗi item có ít nhất 5 tương tác, và được chia ngẫu nhiên thành ba tập. Báo cáo kiểm tra hai tính chất này trên các tệp dữ liệu đi kèm mã nguồn.
 
-\subsection{Phương pháp}
-Với mỗi bộ dữ liệu, ba tệp được gộp lại để đếm số cặp trùng lặp và bậc của từng nút sau khi loại trùng. Tiếp đó, mỗi cặp trong tập kiểm tra được đối chiếu với tập huấn luyện. Cuối cùng, một phiên bản không trùng lặp của Ali-Display được tạo bằng cách giữ mỗi cặp đúng một lần, ưu tiên theo thứ tự tập huấn luyện, validation, kiểm tra; mô hình được huấn luyện lại trên phiên bản này với 3 seed.
+Ba tệp của mỗi bộ được gộp lại để đếm số cặp trùng lặp và bậc của từng nút sau khi loại trùng, rồi mỗi cặp trong tập kiểm tra được đối chiếu với tập huấn luyện. Ngoài ra, mô hình được huấn luyện lại với 3 seed trên một phiên bản Ali-Display đã loại trùng, trong đó mỗi cặp được giữ đúng một lần theo thứ tự ưu tiên tập huấn luyện, validation, kiểm tra.
 
-\subsection{Kết quả}
+Bảng~\ref{tab:audit} cho thấy ba điểm khác với mô tả. Thứ nhất, Ali-Display chứa các cặp người dùng--item lặp lại, và phép chia ngẫu nhiên đã đưa một số bản sao vào cả hai tập: 3.023 dòng, tương đương 8,7\pct{} tập kiểm tra, đã xuất hiện trong tập huấn luyện. Mã nguồn loại mọi item trong tập huấn luyện khỏi danh sách gợi ý, nên các cặp này không bao giờ được tính là gợi ý đúng. Hệ quả là giá trị tuyệt đối của các độ đo trên Ali-Display thấp hơn so với khi loại trùng trước. Thử nghiệm trên phiên bản không trùng lặp xác nhận điều này: NDCG@20 trung bình của mô hình gốc tăng từ 0,0688 lên 0,0738, tức 7,4\pct. Khi thay $\omega$ bằng hằng số trên cùng phiên bản, kết quả là 0,0736, nên kết luận ở mục~\ref{section:5.2} không thay đổi. So sánh tương đối giữa các phương pháp nhiều khả năng cũng không bị thiên lệch, với điều kiện mọi phương pháp dùng chung dữ liệu và cách đánh giá.
 
 \begin{table}[H]
 \centering
@@ -240,18 +235,12 @@ Item không có tương tác & 0 & 138 & 3 & 0 \\
 \end{tabular}
 \end{table}
 
-Bảng~\ref{tab:audit} cho thấy ba điểm khác với mô tả. Thứ nhất, Ali-Display chứa các cặp người dùng--item lặp lại, và phép chia ngẫu nhiên đã đưa một số bản sao vào cả hai tập: 3.023 dòng, tương đương 8,7\pct{} tập kiểm tra, đã xuất hiện trong tập huấn luyện. Mã nguồn loại mọi item trong tập huấn luyện khỏi danh sách gợi ý, nên các cặp này không bao giờ được tính là gợi ý đúng. Hệ quả là giá trị tuyệt đối của các độ đo trên Ali-Display thấp hơn so với khi loại trùng trước. Thử nghiệm trên phiên bản không trùng lặp xác nhận điều này: NDCG@20 trung bình của mô hình gốc tăng từ 0,0688 lên 0,0738, tức 7,4\pct. Khi thay $\omega$ bằng hằng số trên cùng phiên bản, kết quả là 0,0736, nên kết luận ở mục~\ref{section:5.2} không thay đổi. So sánh tương đối giữa các phương pháp nhiều khả năng cũng không bị thiên lệch, với điều kiện mọi phương pháp dùng chung dữ liệu và cách đánh giá.
-
-Thứ hai, Epinions, Food và Ali-Display vẫn chứa các nút có dưới 5 tương tác phân biệt, chỉ Gowalla thoả mãn hoàn toàn tiêu chí 5-core. Với Ali-Display, nguyên nhân là các cặp trùng lặp được tính nhiều lần: nếu đếm cả bản sao, mọi nút đều có ít nhất 6 tương tác. Với Epinions và Food, dữ liệu không có cặp trùng, nên có thể bước lọc chỉ được thực hiện một lần thay vì lặp đến khi ổn định, hoặc được thực hiện trước một bước xử lý khác.
-
-Thứ ba, số người dùng và số item công bố của Epinions và Food lớn hơn số thực sự xuất hiện trong dữ liệu. Epinions chỉ có 17.885 người dùng và 17.521 item có tương tác, so với 17.893 và 17.659 trong Bảng~\ref{tab:data}; với Food, các số này là 14.367 và 31.285, so với 14.382 và 31.288. Hai điểm sau không ảnh hưởng đến so sánh trong báo cáo, vì mọi lần chạy dùng chung dữ liệu, nhưng cần lưu ý khi đối chiếu với các công trình dùng cùng tên bộ dữ liệu.
+Thứ hai, chỉ Gowalla thoả mãn hoàn toàn tiêu chí 5-core; ba bộ còn lại vẫn chứa các nút có dưới 5 tương tác phân biệt. Thứ ba, số người dùng và số item công bố của Epinions và Food lớn hơn số thực sự xuất hiện trong dữ liệu. Hai điểm này không ảnh hưởng đến so sánh trong báo cáo, vì mọi lần chạy dùng chung dữ liệu, nhưng cần lưu ý khi đối chiếu với các công trình dùng cùng tên bộ dữ liệu.
 
 \section{Thảo luận và hạn chế}
 \label{section:5.5}
 Kết hợp các thử nghiệm, có thể đánh giá TopKGAT theo hai khía cạnh. Về phương pháp, việc suy ra kiến trúc từ độ đo là một hướng tiếp cận có cơ sở, tạo ra mô hình gọn, ít tham số bổ sung và có chi phí tuyến tính theo số tương tác. Về thực nghiệm, mô hình vượt phương pháp cơ sở tốt nhất trên cả bốn bộ dữ liệu khi được huấn luyện đủ lâu. Tuy nhiên, lời giải thích của bài báo rằng cải thiện đến từ việc ưu tiên vùng ranh giới Top-K không được các thử nghiệm ủng hộ: sau huấn luyện, trọng số chú ý gần như là hằng số. Hiệu quả của mô hình và tính đúng đắn của lời giải thích là hai vấn đề cần được đánh giá riêng.
 
 Bản thân các thử nghiệm trong báo cáo cũng có hạn chế. So sánh ở mục~\ref{section:5.1} dùng số liệu của các phương pháp cơ sở trích từ bài báo, là một con số cố định, không có độ lệch chuẩn. Các thử nghiệm về hàm kích hoạt, ngưỡng và hàm mất mát chỉ có 3 seed, đủ để thấy xu hướng nhưng chưa đủ cho một kiểm định thống kê có độ tin cậy cao. Cuối cùng, tham số $T$ thay đổi đồng thời hình dạng và độ lớn của trọng số, nên kết quả với $T<1$ chưa tách được hai ảnh hưởng này.
-
-Tóm lại, chương này cho thấy kết quả của TopKGAT đứng vững qua các seed, với lưu ý về điều kiện dừng sớm trên Food; hàm kích hoạt thông dải có thể thay bằng hằng số mà hiệu năng gần như không đổi, vì trọng số học được vốn đã gần hằng số; và việc thay hàm mất mát chưa đem lại cải thiện. Chương~\ref{chapter:conclusion} tổng kết báo cáo và đề xuất các bước tiếp theo.
 
 \end{document}
