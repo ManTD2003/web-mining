@@ -576,27 +576,6 @@
   \end{tikzpicture}
 \end{frame}
 
-\subsection{Kiến trúc tổng thể}
-\begin{frame}{Kiến trúc TopKGAT}{Similarity $\to$ hàm kích hoạt band-pass $\to$ tổng hợp hai chiều trên đồ thị}
-  \centering
-  \includegraphics[height=0.5\textheight]{figures/fig1-overview.png}
-  \vskip-4pt
-  \hustcaption{Minh hoạ TopKGAT (Hình 1 trong bài báo\cite{chen2026topkgat}).}
-  \vskip-6pt
-  \footnotesize
-  \begin{columns}[T]
-    \begin{column}{0.32\textwidth}
-      \textbf{\color{hustmain}1. Similarity}\\ $s^{(l)}_{ui}=\z_u^{(l)\top}\z_i^{(l)}$ trên từng cạnh $(u,i)\in\mathcal{D}$.
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \textbf{\color{hustmain}2. Activation}\\ $\omega(s^{(l)}_{ui}-\bul)$ đạt cực đại khi item nằm đúng ngưỡng top-K.
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \textbf{\color{hustmain}3. Aggregation}\\ Cập nhật user từ item và ngược lại theo công thức tầng TopKGAT.
-    \end{column}
-  \end{columns}
-\end{frame}
-
 \subsection{Hàm kích hoạt band-pass}
 \begin{frame}{Hàm kích hoạt band-pass $\omega(\cdot)$}{Tập trung vào các item nằm gần biên top-K}
   \small
@@ -625,7 +604,7 @@
     \end{column}
     \begin{column}{0.48\textwidth}
       \begin{itemize}\setlength{\itemsep}{4pt}
-        \item \emph{Band-pass} = “chỉ cho dải giữa đi qua”: đường cong hình chuông, cao nhất khi item nằm \textbf{sát ngưỡng Top-K} $\bul$.
+        \item \emph{Band-pass}: chỉ giữ lại các giá trị ở khoảng giữa. Đường cong hình chuông, cao nhất khi item nằm \textbf{sát ngưỡng Top-K} $\bul$.
         \item Item \textbf{đã chắc suất} trong Top-K ($s\gg\beta$) hoặc \textbf{chắc chắn trượt} ($s\ll\beta$): có đẩy thêm cũng không đổi Precision@K, nên nhận trọng số nhỏ.
         \item Item \textbf{ở vùng ranh giới}: chỉ cần thay đổi nhỏ là vào/ra Top-K, nên được ưu tiên cập nhật.
         \item Attention đơn điệu (ReLU, softmax) làm ngược lại: dồn trọng số cho item đã có điểm cao.
@@ -649,7 +628,7 @@
       \textbf{Giải pháp:} để mô hình \textbf{tự học} ngưỡng $\bul$ như một tham số bình thường:
       \begin{itemize}\setlength{\itemsep}{3pt}
         \item Mỗi user, mỗi tầng một ngưỡng riêng ($L\times n$ tham số) $\Rightarrow$ \emph{cá nhân hoá} theo user.
-        \item Xem $\bul$ đứng ở hạng thứ mấy trong danh sách $\Rightarrow$ biết tầng $l$ đang “nhắm” tới $K$ bằng bao nhiêu.
+        \item Xem $\bul$ đứng ở hạng thứ mấy trong danh sách $\Rightarrow$ biết tầng $l$ đang tối ưu cho giá trị $K$ nào.
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
@@ -672,6 +651,14 @@
       \end{block}
     \end{column}
   \end{columns}
+\end{frame}
+
+\subsection{Kiến trúc tổng thể}
+\begin{frame}{Kiến trúc TopKGAT}{Similarity $\to$ hàm kích hoạt band-pass $\to$ tổng hợp hai chiều (Hình 1 của bài báo)}
+  \centering
+  \vfill
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figures/fig1-overview.png}
+  \vfill
 \end{frame}
 
 %% =====================================================================
@@ -710,32 +697,27 @@
 \end{frame}
 
 \subsection{Chi tiết huấn luyện}
-\begin{frame}{Chi tiết huấn luyện}{Theo mã nguồn gốc: \texttt{code/rec.py}, \texttt{model.py}, \texttt{main.py}, \texttt{parse.py}}
-  \small
+\begin{frame}{Chi tiết huấn luyện}{Theo mã nguồn gốc của bài báo}
   \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \textbf{Mô hình \& forward}
-      \begin{itemize}\footnotesize\setlength{\itemsep}{2pt}
-        \item Tham số chỉ gồm embedding user/item ($d=64$, khởi tạo $\mathcal{N}(0,0.1^2)$) và ngưỡng $\theta_\beta\in\mathbb{R}^{n\times L}$; \textbf{không có ma trận trọng số}.
-        \item Chỉ tính trên \textbf{các cạnh có thật} $(u,i)\in\mathcal{D}$: $O(|\mathcal{D}|\,d)$ mỗi tầng, không cần attention toàn cục.
-        \item Độ tương đồng là cosine (embedding đã chuẩn hoá), ngưỡng $\bul=\tanh(\theta_u^{(l)})\in(-1,1)$ cùng thang; thông tin truyền đi là embedding gốc.
-        \item Chạy $L$ tầng nối tiếp, dự đoán bằng embedding \textbf{tầng cuối} (không lấy trung bình các tầng như LightGCN).
+    \begin{column}{0.48\textwidth}
+      \textbf{Mô hình}
+      \begin{itemize}\small\setlength{\itemsep}{6pt}
+        \item Tham số: embedding user/item ($d=64$) và ngưỡng $\bul$; \textbf{không có ma trận trọng số}.
+        \item Chỉ tính trên các cạnh có thật: $O(|\mathcal{D}|\,d)$ mỗi tầng.
+        \item Độ tương đồng cosine, ngưỡng $\bul\in(-1,1)$ cùng thang.
+        \item Dự đoán bằng embedding \textbf{tầng cuối}.
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \textbf{Hàm loss \& tối ưu}
-      \begin{itemize}\footnotesize\setlength{\itemsep}{2pt}
-        \item Loss \textbf{BPR}\cite{rendle2009bpr}: item đã tương tác $i$ phải có điểm cao hơn một item ngẫu nhiên chưa tương tác $j$, $\mathrm{softplus}(s_{uj}-s_{ui})$; cộng L2 trên embedding đầu vào.
-        \item \textbf{Full-batch}: mỗi epoch chỉ cập nhật tham số một lần, dùng toàn bộ cạnh huấn luyện.
-        \item AdamW, tối đa 2000 epoch; validate mỗi 20 epoch theo NDCG@20, dừng sớm sau 10 lần không cải thiện.
-        \item Đánh giá: xếp hạng $\z_u^\top\z_i$ trên toàn bộ item, loại item đã có trong tập train.
+      \textbf{Huấn luyện}
+      \begin{itemize}\small\setlength{\itemsep}{6pt}
+        \item Loss \textbf{BPR}\cite{rendle2009bpr} $+$ L2 trên embedding đầu vào.
+        \item \textbf{Full-batch}: mỗi epoch cập nhật tham số một lần.
+        \item AdamW, tối đa 2000 epoch, dừng sớm theo NDCG@20.
+        \item Đánh giá trên toàn bộ item, trừ item đã có trong tập train.
       \end{itemize}
     \end{column}
   \end{columns}
-  \vskip 0pt
-  \begin{exampleblock}{Nhận xét khi đọc code}
-    \footnotesize $K$ \textbf{không xuất hiện} trong kiến trúc hay loss (\texttt{topks} chỉ dùng khi đánh giá): “Top-K” chỉ được mô hình hoá ngầm qua $\bul$.
-  \end{exampleblock}
 \end{frame}
 
 \subsection{So sánh baseline}
@@ -776,6 +758,45 @@
   \end{itemize}
 \end{frame}
 
+\subsection{Số tầng}
+\begin{frame}{Ảnh hưởng của số tầng $L$}{NDCG@20 khi thay đổi $L\in\{1,\dots,5\}$}
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/fig2-layers.png}
+  \vskip-4pt
+  \hustcaption[Hình][2]{Hiệu năng theo số tầng (Hình 2 của bài báo).}
+  \vskip-4pt
+  \raggedright
+  \begin{itemize}\footnotesize\setlength{\itemsep}{1pt}
+    \item Xu hướng chung: \textbf{tăng rồi giảm}; tốt nhất ở $L=3$ (Gowalla) hoặc $L=3$--$4$ (các dữ liệu còn lại).
+    \item Ít tầng: mỗi node chỉ nhận thông tin từ láng giềng trực tiếp; thêm tầng thì nhận được thông tin từ các node xa hơn (multi-hop).
+    \item Quá nhiều tầng: over-smoothing (embedding các node dần giống nhau), nhiễu từ node ở xa tăng nhanh, và số tham số $\beta$ ($L\times n$) tăng nên khó huấn luyện hơn.
+  \end{itemize}
+\end{frame}
+
+\subsection{Phân tích ngưỡng}
+\begin{frame}{Ngưỡng $\bul$ học được ứng với giá trị $K$ nào?}{$\bul$ đứng ở hạng thứ mấy giữa các điểm $s^{(l)}_{ui}$ = giá trị $K$ mà tầng đó ngầm tối ưu (Ali-Display)}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[height=0.47\textheight]{figures/fig3-beta-degree-2x2.png}
+      \vskip-4pt
+      \hustcaption[Hình][3]{Theo bậc của user, từng tầng (Hình 3 của bài báo).}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[height=0.47\textheight]{figures/fig4-beta-epoch.png}
+      \vskip-4pt
+      \hustcaption[Hình][4]{Theo epoch huấn luyện, trục log (Hình 4 của bài báo).}
+    \end{column}
+  \end{columns}
+  \vskip-6pt
+  \begin{itemize}\footnotesize\setlength{\itemsep}{0pt}
+    \item \textbf{Theo tầng}: tầng đầu có $K$ nhỏ (tập trung vào vài item đầu), tầng sau có $K$ lớn hơn (xét thêm item ở giữa danh sách).
+    \item \textbf{Theo user}: ở tầng nông, user nhiều tương tác có $K$ lớn hơn; ở tầng sâu quan hệ này phức tạp hơn.
+    \item \textbf{Theo thời gian}: $K$ của mọi tầng giảm dần khi huấn luyện, tức mô hình ngày càng tập trung vào các vị trí đầu danh sách.
+  \end{itemize}
+\end{frame}
+
 \subsection{Vai trò từng thành phần}
 \begin{frame}{Vai trò của $\omega(\cdot)$ và $\beta$}{Bỏ từng thành phần, thay bằng phần tương ứng của GAT gốc: w/o-$\omega$ dùng softmax, w/o-$\beta$ đặt $\beta=0$}
   \centering\scriptsize
@@ -804,49 +825,10 @@
     \end{column}
     \begin{column}{0.49\textwidth}
       \begin{alertblock}{$\beta$ chỉ có ích khi đi cùng $\omega$}
-        \footnotesize Không có $\omega$ thì thêm $\beta$ thường làm NDCG giảm (trừ Food): ngưỡng chỉ có ý nghĩa khi có hàm $4\sigma'$ “đo khoảng cách tới ngưỡng”. Có $\omega$, $\beta$ cải thiện NDCG từ 0.7\% (Gowalla) tới 11.5\% (Epinions).
+        \footnotesize Không có $\omega$ thì thêm $\beta$ thường làm NDCG giảm (trừ Food): ngưỡng chỉ có ý nghĩa khi đi cùng hàm $4\sigma'$, vì hàm này tính trọng số theo khoảng cách từ điểm của item tới ngưỡng. Có $\omega$, $\beta$ cải thiện NDCG từ 0.7\% (Gowalla) tới 11.5\% (Epinions).
       \end{alertblock}
     \end{column}
   \end{columns}
-\end{frame}
-
-\subsection{Số tầng}
-\begin{frame}{Ảnh hưởng của số tầng $L$}{NDCG@20 khi thay đổi $L\in\{1,\dots,5\}$}
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/fig2-layers.png}
-  \vskip-4pt
-  \hustcaption{Hiệu năng theo số tầng (Hình 2 của bài báo).}
-  \vskip-4pt
-  \raggedright
-  \begin{itemize}\footnotesize\setlength{\itemsep}{1pt}
-    \item Xu hướng chung: \textbf{tăng rồi giảm}; tốt nhất ở $L=3$ (Gowalla) hoặc $L=3$--$4$ (các dữ liệu còn lại).
-    \item Ít tầng: mỗi node chỉ “nhìn thấy” láng giềng trực tiếp; thêm tầng thì nhìn xa hơn trên đồ thị (multi-hop, kiểu “bạn của bạn”).
-    \item Quá nhiều tầng: over-smoothing (embedding các node dần giống nhau), nhiễu từ node ở xa tăng nhanh, và số tham số $\beta$ ($L\times n$) tăng nên khó huấn luyện hơn.
-  \end{itemize}
-\end{frame}
-
-\subsection{Phân tích ngưỡng}
-\begin{frame}{Ngưỡng $\bul$ học được “nhắm” vào vị trí nào?}{$\bul$ đứng ở hạng thứ mấy giữa các điểm $s^{(l)}_{ui}$ = giá trị $K$ mà tầng đó ngầm tối ưu (Ali-Display)}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[height=0.47\textheight]{figures/fig3-beta-degree-2x2.png}
-      \vskip-4pt
-      \hustcaption{Theo bậc của user, từng tầng (Hình 3 của bài báo).}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[height=0.47\textheight]{figures/fig4-beta-epoch.png}
-      \vskip-4pt
-      \hustcaption{Theo epoch huấn luyện, trục log (Hình 4 của bài báo).}
-    \end{column}
-  \end{columns}
-  \vskip-6pt
-  \begin{itemize}\footnotesize\setlength{\itemsep}{0pt}
-    \item \textbf{Theo tầng}: tầng đầu có $K$ nhỏ (chăm chút vài item đầu danh sách), tầng sau có $K$ lớn hơn (xử lý các item “lưng chừng”).
-    \item \textbf{Theo user}: ở tầng nông, user nhiều tương tác có $K$ lớn hơn; ở tầng sâu quan hệ này phức tạp hơn.
-    \item \textbf{Theo thời gian}: $K$ của mọi tầng giảm dần khi huấn luyện, tức mô hình ngày càng tập trung vào các vị trí đầu danh sách.
-  \end{itemize}
 \end{frame}
 
 %% =====================================================================
@@ -888,12 +870,12 @@
 \end{frame}
 
 \subsection{Độ ổn định của kết quả}
-\begin{frame}{Độ ổn định của kết quả}{Chạy lại mã nguồn gốc với 5 seed: vượt baseline trên cả 4 bộ, riêng Food cần bỏ dừng sớm}
+\begin{frame}{Độ ổn định của kết quả}{Chạy lại mã nguồn gốc với 5 seed: vượt mô hình so sánh tốt nhất trên cả 4 bộ, riêng Food cần bỏ dừng sớm}
   \footnotesize
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.49\textwidth}
       \centering
-      \textbf{\color{hustmain}NDCG@20 so với baseline tốt nhất}\\[4pt]
+      \textbf{\color{hustmain}NDCG@20 so với mô hình so sánh tốt nhất}\\[4pt]
       \begin{tikzpicture}[x=0.255cm, y=0.80cm, font=\scriptsize]
         \foreach \v/\l in {-15/{$-15\%$},-10/{$-10\%$},-5/{$-5\%$},5/{$+5\%$}} {
           \draw[HUSTGray!30] (\v,0.4) -- (\v,5.5);
@@ -901,8 +883,8 @@
         }
         \draw[black!60, thick] (0,0.4) -- (0,5.5);
         \node[below, text=black!80] at (0,0.4) {$0$};
-        \node[anchor=base east, text=black!65] at (-0.3,5.6) {thua baseline};
-        \node[anchor=base west, text=black!65] at (0.3,5.6) {thắng};
+        \node[anchor=base east, text=black!65] at (-0.3,5.6) {thấp hơn};
+        \node[anchor=base west, text=black!65] at (0.3,5.6) {cao hơn};
         \foreach \y/\d in {5/Ali-Display,4/Epinions,1/Gowalla}
           \node[anchor=east] at (-16.3,\y) {\d};
         \node[anchor=east, align=right] at (-16.3,3) {Food\\[-1pt](gốc)};
@@ -920,15 +902,14 @@
       \textbf{\color{hustmain}Trung bình 5 lần chạy, NDCG@20}\\[4pt]
       \scriptsize
       \renewcommand{\arraystretch}{1.25}
-      \setlength{\tabcolsep}{3.5pt}
+      \setlength{\tabcolsep}{2.8pt}
       \begin{tabular}{l c c c c}
         \toprule
-        \textbf{Dữ liệu} & \textbf{Baseline} & \textbf{Bài báo} & \textbf{Chạy lại} & \textbf{Thắng} \\
+        & \textbf{Mô hình so} & \textbf{TopKGAT} & \textbf{TopKGAT} & \textbf{Số seed} \\[-2pt]
+        \textbf{Dữ liệu} & \textbf{sánh tốt nhất} & \textbf{(bài báo)} & \textbf{(chạy lại)} & \textbf{cao hơn} \\
         \midrule
         Ali-Display & 0.0654 & 0.0689 & 0.0686 $\pm$ 0.0003 & 5/5 \\
         Epinions    & 0.0566 & 0.0592 & 0.0585 $\pm$ 0.0004 & 5/5 \\
-        \rowcolor{HUSTOrange!15}
-        \textbf{Food} & 0.0303 & 0.0312 & 0.0290 $\pm$ 0.0020 & \textbf{1/5} \\
         \rowcolor{hustmain!10}
         \textbf{Food}$^\dagger$ & 0.0303 & 0.0312 & 0.0311 $\pm$ 0.0001 & \textbf{5/5} \\
         Gowalla     & 0.1175 & 0.1189 & 0.1188 $\pm$ 0.0002 & 5/5 \\
@@ -940,7 +921,7 @@
       \raggedright\footnotesize
       \setlength{\leftmargini}{1.2em}
       \begin{itemize}\setlength{\itemsep}{2pt}
-        \item \textbf{Ali-Display, Epinions, Gowalla}: cả 5 seed đều vượt baseline, sai khác giữa các seed rất nhỏ.
+        \item \textbf{Ali-Display, Epinions, Gowalla}: cả 5 seed đều vượt mô hình so sánh tốt nhất, sai khác giữa các seed rất nhỏ.
         \item \textbf{Food}: NDCG tăng chậm nên 4 seed bị dừng quá sớm; chạy đủ 2000 epoch thì cả 5 đều vượt.
         \item $\Rightarrow$ Food dao động do \textbf{điều kiện dừng}, không do kiến trúc.
       \end{itemize}
@@ -1042,7 +1023,7 @@
     \footnotesize
     \begin{itemize}\setlength{\itemsep}{2pt}
       \item \textbf{Bài báo}: suy ra tầng graph attention từ gradient của Precision@K; theo tác giả, tốt nhất trên cả 4 bộ dữ liệu (trung bình $+3.53\%$ NDCG@20).
-      \item \textbf{Chạy lại}: vượt baseline với cả 5 seed trên 4 bộ dữ liệu, với điều kiện bỏ dừng sớm ở Food (cấu hình gốc chỉ thắng 1/5).
+      \item \textbf{Chạy lại}: vượt mô hình so sánh tốt nhất với cả 5 seed trên 4 bộ dữ liệu, với điều kiện bỏ dừng sớm ở Food.
       \item \textbf{Góc nhìn riêng}: thay band-pass bằng hằng số, kết quả gần như không đổi vì trọng số học được vốn đã gần hằng số. Cải thiện có thể đến từ yếu tố khác, chẳng hạn cách huấn luyện.
     \end{itemize}
   \end{block}
